@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAI — Trợ lý Y tế AI Thông minh</title>
+    <!-- Favicon Vòng đo nhịp tim (ECG Heart Rate Ring) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpath d='M13 33h8l4-10 6 20 5-13 3 3h12' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Markdown rendering + HTML sanitization -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <!-- Public configuration only: never put secrets in this file -->
+    <script src="./config.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        med: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            blue: '#0284c7',
+                            darkBg: '#131314',
+                            darkSurface: '#1e1f20',
+                            darkHover: '#282a2c',
+                            lightSurface: '#f0f4f9',
+                            lightHover: '#e1e7ef'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.6);
+        }
+
+        /* Gemini-like Gradient Text */
+        .med-gradient-text {
+            background: linear-gradient(135deg, #0284c7 0%, #0d9488 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Markdown Content Styling */
+        .markdown-body p {
+            margin-bottom: 0.75rem;
+            line-height: 1.65;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .markdown-body li {
+            margin-bottom: 0.35rem;
+            line-height: 1.6;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: inherit;
+        }
+        .markdown-body h3 {
+            font-size: 1.1rem;
+        }
+        .markdown-body strong {
+            font-weight: 600;
+            color: #0284c7;
+        }
+        .dark .markdown-body strong {
+            color: #38bdf8;
+        }
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .markdown-body th, .markdown-body td {
+            border: 1px solid rgba(156, 163, 175, 0.3);
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+        }
+        .markdown-body th {
+            background-color: rgba(2, 132, 199, 0.08);
+            font-weight: 600;
+        }
+        .markdown-body blockquote {
+            border-left: 3px solid #0d9488;
+            padding-left: 1rem;
+            margin: 0.75rem 0;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* Pulse animation for recording */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .recording-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Typing indicator dots */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Gentle Heartbeat Pulse Animation for ECG Ring */
+        @keyframes heartbeat-pulse {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.08); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.06); }
+            70% { transform: scale(1); }
+        }
+        .ecg-heartbeat {
+            animation: heartbeat-pulse 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-med-darkBg text-slate-800 dark:text-slate-100 antialiased selection:bg-teal-100 selection:text-teal-900 dark:selection:bg-teal-900 dark:selection:text-teal-100 overflow-hidden h-screen flex">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden md:hidden backdrop-blur-xs transition-opacity"></div>
+
+    <!-- SIDEBAR (Gemini Style) -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-72 bg-med-lightSurface dark:bg-med-darkSurface flex flex-col justify-between transition-all duration-300 ease-in-out -translate-x-full md:translate-x-0 border-r border-slate-200/60 dark:border-slate-800/60 shrink-0">
+        
+        <!-- Top Section: Menu Toggle & New Chat -->
+        <div class="p-3.5">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="toggleSidebar()" title="Thu gọn / Mở rộng menu" class="p-2.5 rounded-full hover:bg-med-lightHover dark:hover:bg-med-darkHover text-slate-600 dark:text-slate-300 transition-colors">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
+                    MedAI Clinical v2.5
+                </span>
+            </div>
+
+            <!-- New Chat Button -->
+            <button onclick="startNewChat()" class="w-full flex items-center gap-3 px-4 py-3 rounded-full bg-white dark:bg-[#282a2c] hover:bg-slate-100 dark:hover:bg-[#333537] text-slate-700 dark:text-slate-200 font-medium text-sm shadow-xs border border-slate-200/70 dark:border-slate-700/50 transition-all group">
+                <i data-lucide="plus" class="w-5 h-5 text-teal-600 dark:text-teal-400 group-hover:rotate-90 transition-transform duration-200"></i>
+                <span class="sidebar-text truncate">Cuộc trò chuyện mới</span>
+            </button>
+        </div>
+
+        <!-- Middle Section: History & Quick Medical Tools -->
+        <div class="flex-1 overflow-y-auto px-3 space-y-6">
+            
+            <!-- Medical Tools Quick Access -->
+            <div>
+                <div class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 sidebar-text">
+                    Công cụ Y tế nhanh
+                </div>
+                <div class="space-y-1">
+                    <button onclick="openToolModal('bmi')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-med-lightHover dark:hover:bg-med-darkHover text-sm text-slate-700 dark:text-slate-300 transition-colors text-left">
+                        <div class="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </div>
+                        <span class="sidebar-text truncate font-medium">Tính BMI & Calo (BMR)</span>
+                    </button>
+
+                    <button onclick="triggerQuickPrompt('Hãy giúp tôi tra cứu công dụng, liều dùng và tác dụng phụ của thuốc: ')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-med-lightHover dark:hover:bg-med-darkHover text-sm text-slate-700 dark:text-slate-300 transition-colors text-left">
+                        <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="pill" class="w-4 h-4"></i>
+                        </div>
+                        <span class="sidebar-text truncate font-medium">Tra cứu dược điển & Thuốc</span>
+                    </button>
+
+                    <button onclick="triggerQuickPrompt('Tôi muốn giải thích các chỉ số trong phiếu xét nghiệm máu sau đây: ')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-med-lightHover dark:hover:bg-med-darkHover text-sm text-slate-700 dark:text-slate-300 transition-colors text-left">
+                        <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="activity" class="w-4 h-4"></i>
+                        </div>
+                        <span class="sidebar-text truncate font-medium">Đọc chỉ số xét nghiệm</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sample & Recent Consultation History -->
+            <div>
+                <div class="flex items-center justify-between px-3 mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 sidebar-text">
+                        Lịch sử trò chuyện
+                    </span>
+                    <button id="clear-all-btn" onclick="confirmClearAllHistory()" title="Xóa tất cả lịch sử" class="hidden text-[11px] font-medium text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors sidebar-text">
+                        Xóa tất cả
+                    </button>
+                </div>
+                <div id="history-list" class="space-y-1">
+                    <!-- History items injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Backend Status, Emergency & Location -->
+        <div class="p-3 border-t border-slate-200/60 dark:border-slate-800/60 space-y-1">
+            <button onclick="openToolModal('apikey')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-med-lightHover dark:hover:bg-med-darkHover text-sm text-slate-700 dark:text-slate-300 transition-colors text-left">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i data-lucide="server" class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0"></i>
+                    <span class="sidebar-text truncate font-medium">Trạng thái hệ thống</span>
+                </div>
+                <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0 sidebar-text" title="Trạng thái máy chủ"></span>
+            </button>
+            <button onclick="openToolModal('emergency')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-sm text-red-600 dark:text-red-400 transition-colors text-left">
+                <i data-lucide="phone-call" class="w-4 h-4 shrink-0"></i>
+                <span class="sidebar-text truncate font-medium">Cấp cứu Y tế (115)</span>
+            </button>
+            <div class="px-3 py-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sidebar-text">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Hồ Chí Minh, Việt Nam</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CHAT AREA -->
+    <main class="flex-1 flex flex-col h-full relative min-w-0 bg-white dark:bg-med-darkBg">
+        
+        <!-- Top Header -->
+        <header class="h-16 px-4 md:px-6 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-full hover:bg-slate-100 dark:hover:bg-med-darkSurface text-slate-600 dark:text-slate-300">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                
+                <!-- MedAI Brand Logo (Vòng đo nhịp tim ECG) -->
+                <div onclick="startNewChat()" class="flex items-center gap-2.5 cursor-pointer group">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-600 to-teal-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform ecg-heartbeat">
+                        <!-- Custom SVG Heart Rate Monitor Ring Logo -->
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.5"/>
+                            <path d="M11 33H19.5L24 21L31 44L36.5 29L40 33H53" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display font-bold text-xl tracking-tight text-slate-800 dark:text-white">MedAI</span>
+                        <span class="text-xs font-medium text-teal-600 dark:text-teal-400 hidden sm:inline">Trợ lý Sức khỏe</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Header Controls -->
+            <div class="flex items-center gap-2">
+                <button onclick="openToolModal('bmi')" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-med-darkSurface hover:bg-slate-200 dark:hover:bg-med-darkHover text-slate-700 dark:text-slate-300 transition-colors">
+                    <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400"></i>
+                    <span>Đo BMI</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" onclick="toggleTheme()" title="Chuyển chế độ Sáng/Tối" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-med-darkSurface text-slate-600 dark:text-slate-300 transition-colors">
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                </button>
+
+                <!-- User Profile Avatar -->
+                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-teal-500 to-sky-600 text-white font-semibold text-xs flex items-center justify-center shadow-xs select-none" title="Hồ sơ Sức khỏe Cá nhân">
+                    BN
+                </div>
+            </div>
+        </header>
+
+        <!-- Scrollable Chat Container -->
+        <div id="chat-scroll-container" class="flex-1 overflow-y-auto px-4 md:px-8 scroll-smooth">
+            <div class="max-w-3xl mx-auto h-full flex flex-col">
+                
+                <!-- WELCOME SCREEN (Empty State) -->
+                <div id="welcome-screen" class="flex-1 flex flex-col justify-center py-8 my-auto">
+                    <div class="mb-8 md:mb-10">
+                        <div class="flex items-center gap-3.5 mb-5">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-sky-600 via-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-teal-500/20 ecg-heartbeat">
+                                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.5"/>
+                                    <path d="M11 33H19.5L24 21L31 44L36.5 29L40 33H53" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/50 border border-teal-200/60 dark:border-teal-800/50 text-teal-700 dark:text-teal-300 text-xs font-medium">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>Thông tin y khoa chuẩn xác & Bảo mật</span>
+                            </div>
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
+                            <span class="med-gradient-text">Xin chào, tôi là MedAI</span>
+                        </h1>
+                        <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 font-normal">
+                            Trợ lý Y tế AI của bạn. Hôm nay tôi có thể hỗ trợ gì cho sức khỏe của bạn?
+                        </p>
+                    </div>
+
+                    <!-- 4 Prompt Cards (Gemini Style) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <button onclick="sendSuggestedPrompt('Tôi bị sốt nhẹ 38°C kèm ho khan và đau rát họng từ hôm qua. Hãy giúp tôi phân tích nguyên nhân có thể gặp và cách chăm sóc tại nhà an toàn.')" class="group p-4 rounded-2xl bg-med-lightSurface dark:bg-med-darkSurface hover:bg-med-lightHover dark:hover:bg-med-darkHover border border-transparent hover:border-teal-500/30 transition-all text-left flex flex-col justify-between h-40">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">
+                                Kiểm tra triệu chứng sốt và ho khan
+                            </span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-med-darkBg flex items-center justify-center text-sky-600 dark:text-sky-400 self-end shadow-2xs group-hover:scale-110 transition-transform">
+                                <i data-lucide="thermometer" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+
+                        <button onclick="sendSuggestedPrompt('Hãy giải thích ý nghĩa các chỉ số cơ bản trong xét nghiệm tổng phân tích tế bào máu (RBC, WBC, HGB, PLT) và khi nào cần lưu ý.')" class="group p-4 rounded-2xl bg-med-lightSurface dark:bg-med-darkSurface hover:bg-med-lightHover dark:hover:bg-med-darkHover border border-transparent hover:border-teal-500/30 transition-all text-left flex flex-col justify-between h-40">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">
+                                Giải thích kết quả xét nghiệm máu
+                            </span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-med-darkBg flex items-center justify-center text-teal-600 dark:text-teal-400 self-end shadow-2xs group-hover:scale-110 transition-transform">
+                                <i data-lucide="microscope" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+
+                        <button onclick="sendSuggestedPrompt('Tra cứu thông tin y khoa về thuốc Paracetamol 500mg: công dụng, liều dùng chuẩn cho người lớn, khoảng cách giữa các liều và chống chỉ định.')" class="group p-4 rounded-2xl bg-med-lightSurface dark:bg-med-darkSurface hover:bg-med-lightHover dark:hover:bg-med-darkHover border border-transparent hover:border-teal-500/30 transition-all text-left flex flex-col justify-between h-40">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">
+                                Tra cứu công dụng & liều dùng Paracetamol
+                            </span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-med-darkBg flex items-center justify-center text-indigo-600 dark:text-indigo-400 self-end shadow-2xs group-hover:scale-110 transition-transform">
+                                <i data-lucide="tablets" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+
+                        <button onclick="sendSuggestedPrompt('Gợi ý thực đơn dinh dưỡng lành mạnh trong 1 ngày giúp ổn định đường huyết và tốt cho tim mạch theo chuẩn tháp dinh dưỡng Việt Nam.')" class="group p-4 rounded-2xl bg-med-lightSurface dark:bg-med-darkSurface hover:bg-med-lightHover dark:hover:bg-med-darkHover border border-transparent hover:border-teal-500/30 transition-all text-left flex flex-col justify-between h-40">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">
+                                Gợi ý thực đơn dinh dưỡng lành mạnh
+                            </span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-med-darkBg flex items-center justify-center text-emerald-600 dark:text-emerald-400 self-end shadow-2xs group-hover:scale-110 transition-transform">
+                                <i data-lucide="apple" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MESSAGES LIST -->
+                <div id="messages-container" class="hidden py-6 space-y-8 pb-10">
+                    <!-- Chat bubbles injected dynamically -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BOTTOM INPUT BAR (Gemini Floating Pill Design) -->
+        <div class="px-4 md:px-8 pb-3 pt-2 bg-white dark:bg-med-darkBg shrink-0">
+            <div class="max-w-3xl mx-auto">
+                
+                <!-- Image Preview Attachment Bar -->
+                <div id="image-preview-bar" class="hidden mb-2 p-2.5 rounded-2xl bg-med-lightSurface dark:bg-med-darkSurface border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img id="image-preview-thumb" src="" alt="Tài liệu y tế đính kèm" class="w-12 h-12 rounded-xl object-cover border border-slate-300 dark:border-slate-600">
+                        <div>
+                            <p id="image-preview-name" class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate max-w-[200px] sm:max-w-xs">don_thuoc.jpg</p>
+                            <p class="text-[11px] text-teal-600 dark:text-teal-400">Sẵn sàng phân tích hình ảnh y khoa</p>
+                        </div>
+                    </div>
+                    <button onclick="clearImageAttachment()" class="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Input Capsule -->
+                <div class="relative flex items-end gap-2 bg-med-lightSurface dark:bg-med-darkSurface rounded-3xl px-3 py-2.5 border border-transparent focus-within:border-teal-500/50 focus-within:bg-white dark:focus-within:bg-[#252729] focus-within:shadow-md transition-all">
+                    
+                    <!-- Hidden File Input -->
+                    <input type="file" id="medical-file-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    
+                    <!-- Upload Prescription / Lab Image Button -->
+                    <button onclick="document.getElementById('medical-file-input').click()" title="Tải ảnh đơn thuốc hoặc kết quả xét nghiệm" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-600 dark:text-slate-300 transition-colors shrink-0">
+                        <i data-lucide="image-plus" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Auto-growing Textarea -->
+                    <textarea id="chat-input" rows="1" placeholder="Nhập triệu chứng, tên thuốc hoặc câu hỏi sức khỏe..." class="w-full bg-transparent border-0 focus:ring-0 resize-none py-2 px-1 text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 max-h-40 overflow-y-auto outline-none" oninput="autoResizeTextarea(this)" onkeydown="handleInputKeydown(event)"></textarea>
+
+                    <!-- Voice Input Button (Web Speech API) -->
+                    <button id="mic-btn" onclick="toggleVoiceInput()" title="Nhập triệu chứng bằng giọng nói (Tiếng Việt)" class="relative p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-slate-600 dark:text-slate-300 transition-colors shrink-0">
+                        <i data-lucide="mic" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Send Button -->
+                    <button id="send-btn" onclick="sendMessage()" title="Gửi câu hỏi" class="p-2.5 rounded-full bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:hover:bg-teal-600 text-white transition-all shrink-0 shadow-xs">
+                        <i data-lucide="send-horizontal" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <p class="mt-2 px-2 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500 text-center">Khi gửi, nội dung và ảnh bạn chọn sẽ được chuyển tới máy chủ MedAI và Google Gemini để xử lý. Không gửi thông tin định danh hoặc dữ liệu bạn không muốn chia sẻ. MedAI chỉ cung cấp thông tin tham khảo, không thay thế bác sĩ.</p>
+
+                <!-- Medical Disclaimer -->
+                <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2 px-2">
+                    MedAI chỉ cung cấp thông tin tham khảo, có thể sai hoặc thiếu; không thay thế bác sĩ. Không tải lên ảnh chứa họ tên, mã bệnh án hoặc thông tin định danh.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: MEDICAL TOOLS (BMI/BMR & EMERGENCY) -->
+    <div id="tool-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-med-darkSurface w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 transform transition-all">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div id="modal-icon-box" class="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="calculator" class="w-5 h-5"></i>
+                    </div>
+                    <h3 id="modal-title" class="font-display font-bold text-lg text-slate-800 dark:text-white">Tính chỉ số BMI & Calo</h3>
+                </div>
+                <button onclick="closeToolModal()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- BMI & BMR Calculator Content -->
+            <div id="modal-bmi-content" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Giới tính</label>
+                        <select id="bmi-gender" class="w-full rounded-xl bg-med-lightSurface dark:bg-med-darkBg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:border-teal-500">
+                            <option value="male">Nam</option>
+                            <option value="female">Nữ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Độ tuổi</label>
+                        <input type="number" id="bmi-age" value="28" min="18" max="120" class="w-full rounded-xl bg-med-lightSurface dark:bg-med-darkBg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:border-teal-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Chiều cao (cm)</label>
+                        <input type="number" id="bmi-height" value="168" min="50" max="250" class="w-full rounded-xl bg-med-lightSurface dark:bg-med-darkBg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cân nặng (kg)</label>
+                        <input type="number" id="bmi-weight" value="62" min="10" max="300" class="w-full rounded-xl bg-med-lightSurface dark:bg-med-darkBg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm outline-none focus:border-teal-500">
+                    </div>
+                </div>
+
+                <button onclick="calculateHealthMetrics()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm transition-colors">
+                    Tính chỉ số sức khỏe
+                </button>
+
+                <!-- Result Card -->
+                <div id="bmi-result-box" class="hidden p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50 space-y-2">
+                    <div class="flex justify-between items-baseline">
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Chỉ số BMI (Chuẩn Châu Á):</span>
+                        <span id="bmi-score" class="text-xl font-bold text-teal-700 dark:text-teal-300">21.9</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Phân loại:</span>
+                        <span id="bmi-category" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Bình thường</span>
+                    </div>
+                    <div class="flex justify-between items-baseline pt-1 border-t border-teal-200/50 dark:border-teal-800/40">
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Năng lượng cơ bản (BMR):</span>
+                        <span id="bmr-score" class="text-sm font-semibold text-slate-700 dark:text-slate-200">1,520 kcal/ngày</span>
+                    </div>
+                    <button onclick="askMedAIAboutBMI()" class="w-full mt-2 py-2 rounded-xl bg-white dark:bg-med-darkBg hover:bg-slate-50 dark:hover:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Nhờ MedAI tư vấn chế độ ăn theo chỉ số này</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Emergency Content -->
+            <div id="modal-emergency-content" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-sm text-red-800 dark:text-red-200 space-y-2">
+                    <p class="font-semibold flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+                        Dấu hiệu nguy hiểm cần đi cấp cứu ngay:
+                    </p>
+                    <ul class="list-disc pl-5 text-xs space-y-1">
+                        <li>Đau thắt ngực dữ dội, khó thở, tím tái.</li>
+                        <li>Yếu liệt nửa người, méo miệng, nói ngọng đột ngột.</li>
+                        <li>Sốt cao trên 39.5°C không hạ, co giật hoặc lơ mơ.</li>
+                        <li>Chảy máu nhiều không cầm được hoặc chấn thương nặng.</li>
+                    </ul>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="tel:115" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white transition-colors">
+                        <span class="text-2xl font-bold">115</span>
+                        <span class="text-xs opacity-90">Cấp cứu Y tế Toàn quốc</span>
+                    </a>
+                    <a href="tel:114" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-100 dark:bg-med-darkBg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors">
+                        <span class="text-2xl font-bold">114</span>
+                        <span class="text-xs opacity-80">Cứu nạn & Cứu hộ</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Backend Status Content -->
+            <div id="modal-apikey-content" class="hidden space-y-4">
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    MedAI kết nối Gemini thông qua máy chủ backend. API Key được lưu ở biến bí mật phía máy chủ, không lưu trong trình duyệt hoặc mã nguồn GitHub Pages.
+                </p>
+                <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/60 dark:border-sky-800/50 text-xs text-sky-800 dark:text-sky-200 space-y-1">
+                    <p class="font-semibold">Trạng thái kết nối</p>
+                    <p id="backend-status-text">Đang kiểm tra máy chủ…</p>
+                    <p class="pt-1">Nếu không kết nối được, quản trị viên cần kiểm tra URL backend trong tệp <code>config.js</code> và trạng thái Cloudflare Worker.</p>
+                </div>
+                <button onclick="checkBackendStatus()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm transition-colors">Kiểm tra lại kết nối</button>
+            </div>
+
+            <!-- Confirm Delete All History Content -->
+            <div id="modal-confirm-clear-content" class="hidden space-y-4">
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Bạn có chắc chắn muốn xóa <strong>toàn bộ lịch sử trò chuyện</strong> đã lưu trên trình duyệt này không? Hành động này không thể hoàn tác.
+                </p>
+                <div class="flex gap-2.5 pt-1">
+                    <button onclick="closeToolModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-med-darkBg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm transition-colors">
+                        Hủy bỏ
+                    </button>
+                    <button onclick="executeClearAllHistory()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-medium text-sm transition-colors">
+                        Xóa tất cả
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        Đã sao chép vào bộ nhớ tạm
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // MedAI public frontend configuration. API secrets exist only on the backend.
+        const MEDAI_API_BASE = String(window.MEDAI_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');
+        const STORAGE_KEY_SESSIONS = "medai_chat_sessions_v1";
+        const LEGACY_STORAGE_KEY_API = "medai_gemini_api_key";
+        marked.setOptions({ gfm: true, breaks: true });
+
+        function renderSafeMarkdown(markdownText) {
+            const rendered = marked.parse(String(markdownText || ''));
+            return DOMPurify.sanitize(rendered, {
+                USE_PROFILES: { html: true },
+                FORBID_TAGS: ['style', 'iframe', 'object', 'embed', 'form'],
+                FORBID_ATTR: ['style']
+            });
+        }
+
+        // Application State
+        let sessions = []; // [{ id, title, updatedAt, messages: [{ role, text, imageSrc }] }]
+        let currentSessionId = null;
+        let chatHistory = []; // Format for Gemini API: [{ role: 'user'|'model', parts: [...] }]
+        let currentImageBase64 = null;
+        let currentImageMime = null;
+        let isGenerating = false;
+        let isSidebarCollapsed = false;
+        let recognition = null;
+        let isRecording = false;
+        let lastCalculatedMetrics = null;
+
+        // Default Starter Templates (Only shown when user has 0 saved sessions)
+        const starterTemplates = [
+            {
+                id: 'tpl-1',
+                title: 'Mẫu: Tư vấn triệu chứng đau đầu',
+                prompt: 'Tôi thường xuyên bị đau đầu vùng thái dương vào buổi chiều kèm mỏi mắt. Đây có thể là do nguyên nhân gì và làm sao để cải thiện?'
+            },
+            {
+                id: 'tpl-2',
+                title: 'Mẫu: Giải thích chỉ số xét nghiệm máu',
+                prompt: 'Chỉ số đường huyết lúc đói của tôi là 6.4 mmol/L và HbA1c là 6.1%. Kết quả này nói lên điều gì?'
+            },
+            {
+                id: 'tpl-3',
+                title: 'Mẫu: Chế độ ăn cho người tiền tiểu đường',
+                prompt: 'Hãy lập nguyên tắc chọn thực phẩm (nên ăn và nên kiêng) cho người mới được chẩn đoán tiền tiểu đường.'
+            }
+        ];
+
+        // Check backend health. This endpoint must never expose secrets.
+        async function checkBackendStatus() {
+            const dot = document.getElementById('api-status-dot');
+            const statusText = document.getElementById('backend-status-text');
+            if (!MEDAI_API_BASE) {
+                if (dot) { dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0 sidebar-text'; dot.title = 'Chưa cấu hình backend'; }
+                if (statusText) statusText.textContent = 'Chưa cấu hình URL backend trong config.js.';
+                return false;
+            }
+            try {
+                const response = await fetch(`${MEDAI_API_BASE}/api/health`, { method: 'GET', headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error('Backend unavailable');
+                const data = await response.json();
+                if (data.status !== 'ok') throw new Error('Backend unhealthy');
+                if (dot) { dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0 sidebar-text'; dot.title = 'Backend đang hoạt động'; }
+                if (statusText) statusText.textContent = 'Đang hoạt động. Gemini được gọi thông qua backend bảo mật.';
+                return true;
+            } catch (error) {
+                if (dot) { dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0 sidebar-text'; dot.title = 'Không kết nối được backend'; }
+                if (statusText) statusText.textContent = 'Không kết nối được máy chủ. Vui lòng thử lại sau hoặc liên hệ quản trị viên.';
+                return false;
+            }
+        }
+
+        // Load & Save Sessions in localStorage
+        function loadSessionsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+                sessions = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(sessions)) sessions = [];
+                // Older versions stored medical images in localStorage. Strip them during migration.
+                sessions = sessions.map(session => ({
+                    ...session,
+                    messages: Array.isArray(session.messages) ? session.messages.map(message => ({ role: message.role, text: String(message.text || '') })) : []
+                }));
+                localStorage.removeItem(LEGACY_STORAGE_KEY_API);
+            } catch (e) {
+                sessions = [];
+            }
+        }
+
+        function saveSessionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions));
+            } catch (e) {
+                // Handle quota exceeded by stripping heavy base64 images from older sessions
+                const lightSessions = sessions.map((s, idx) => ({
+                    ...s,
+                    messages: s.messages.map(m => idx === 0 ? m : { role: m.role, text: m.text })
+                }));
+                try {
+                    localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(lightSessions));
+                } catch (err) {
+                    showToast('Bộ nhớ trình duyệt đã đầy, hãy xóa bớt lịch sử cũ.');
+                }
+            }
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSessionsFromStorage();
+            try { localStorage.removeItem(LEGACY_STORAGE_KEY_API); } catch (error) { /* storage may be disabled */ }
+            renderSidebarHistory();
+            checkBackendStatus();
+            initSpeechRecognition();
+            
+            // Check saved theme
+            if (localStorage.getItem('medai-theme') === 'dark' || 
+               (!localStorage.getItem('medai-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        });
+
+        // Render Sidebar History Items (Saved Sessions + Delete Buttons)
+        function renderSidebarHistory() {
+            const listEl = document.getElementById('history-list');
+            const clearAllBtn = document.getElementById('clear-all-btn');
+
+            if (sessions.length > 0) {
+                clearAllBtn.classList.remove('hidden');
+                listEl.innerHTML = sessions.map(session => {
+                    const isActive = session.id === currentSessionId;
+                    const activeClasses = isActive
+                        ? 'bg-teal-500/10 text-teal-800 dark:text-teal-200 font-medium border border-teal-500/20'
+                        : 'hover:bg-med-lightHover dark:hover:bg-med-darkHover text-slate-600 dark:text-slate-300';
+
+                    return `
+                        <div onclick="loadSession('${session.id}')" class="group relative flex items-center justify-between gap-2 px-3 py-2 rounded-full ${activeClasses} text-sm transition-colors cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <i data-lucide="message-square" class="w-4 h-4 ${isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400'} shrink-0"></i>
+                                <span class="sidebar-text truncate">${escapeHTML(session.title)}</span>
+                            </div>
+                            <button onclick="deleteSession(event, '${session.id}')" title="Xóa cuộc trò chuyện này" class="sidebar-text opacity-100 md:opacity-0 md:group-hover:opacity-100 p-1 rounded-full hover:bg-red-100 dark:hover:bg-red-950/60 text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-all shrink-0">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                clearAllBtn.classList.add('hidden');
+                listEl.innerHTML = `
+                    <p class="px-3 py-1.5 text-xs text-slate-400 dark:text-slate-500 sidebar-text">Chưa có lịch sử. Thử chủ đề mẫu:</p>
+                    ${starterTemplates.map(item => `
+                        <button onclick="sendSuggestedPrompt('${item.prompt.replace(/'/g, "\\'")}')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-full hover:bg-med-lightHover dark:hover:bg-med-darkHover text-sm text-slate-600 dark:text-slate-300 transition-colors text-left group">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-500 shrink-0"></i>
+                            <span class="sidebar-text truncate text-xs">${item.title}</span>
+                        </button>
+                    `).join('')}
+                `;
+            }
+
+            if (isSidebarCollapsed) {
+                listEl.querySelectorAll('.sidebar-text').forEach(el => el.classList.add('hidden'));
+            }
+            lucide.createIcons();
+        }
+
+        // Load a Saved Session into Chat View
+        function loadSession(sessionId) {
+            if (isGenerating) return;
+            const session = sessions.find(s => s.id === sessionId);
+            if (!session) return;
+
+            currentSessionId = session.id;
+            chatHistory = [];
+
+            document.getElementById('welcome-screen').classList.add('hidden');
+            const messagesContainer = document.getElementById('messages-container');
+            messagesContainer.innerHTML = '';
+            messagesContainer.classList.remove('hidden');
+
+            session.messages.forEach(msg => {
+                if (msg.role === 'user') {
+                    appendUserBubble(msg.text, msg.imageSrc || null);
+                    chatHistory.push({ role: 'user', parts: [{ text: msg.text }] });
+                } else {
+                    appendStaticAIBubble(msg.text);
+                    chatHistory.push({ role: 'model', parts: [{ text: msg.text }] });
+                }
+            });
+
+            renderSidebarHistory();
+            scrollToBottom();
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+        }
+
+        // Delete a Single Conversation
+        function deleteSession(event, sessionId) {
+            event.stopPropagation();
+            if (isGenerating && sessionId === currentSessionId) {
+                showToast('Vui lòng đợi MedAI phản hồi xong trước khi xóa.');
+                return;
+            }
+
+            sessions = sessions.filter(s => s.id !== sessionId);
+            saveSessionsToStorage();
+
+            if (currentSessionId === sessionId) {
+                startNewChat();
+            } else {
+                renderSidebarHistory();
+            }
+            showToast('Đã xóa cuộc trò chuyện');
+        }
+
+        // Open Confirm Modal to Clear All History
+        function confirmClearAllHistory() {
+            if (isGenerating) return;
+            openToolModal('confirm-clear');
+        }
+
+        function executeClearAllHistory() {
+            sessions = [];
+            localStorage.removeItem(STORAGE_KEY_SESSIONS);
+            closeToolModal();
+            startNewChat();
+            showToast('Đã xóa toàn bộ lịch sử trò chuyện');
+        }
+
+        // Save Message to Current or Newly Created Session
+        function persistMessageToSession(role, text, imageSrc = null) {
+            if (!currentSessionId) {
+                const cleanTitle = text.replace(/\s+/g, ' ').trim();
+                const autoTitle = cleanTitle.length > 35 ? cleanTitle.slice(0, 35) + '...' : (cleanTitle || 'Phân tích hình ảnh y tế');
+                currentSessionId = 'session-' + Date.now();
+                sessions.unshift({
+                    id: currentSessionId,
+                    title: autoTitle,
+                    updatedAt: Date.now(),
+                    messages: []
+                });
+            }
+
+            const sessionIndex = sessions.findIndex(s => s.id === currentSessionId);
+            if (sessionIndex !== -1) {
+                // Medical attachments are processed in memory only; never persist them in browser history.
+                sessions[sessionIndex].messages.push({ role, text });
+                sessions[sessionIndex].updatedAt = Date.now();
+                // Move active session to top
+                const [activeSession] = sessions.splice(sessionIndex, 1);
+                sessions.unshift(activeSession);
+            }
+
+            saveSessionsToStorage();
+            renderSidebarHistory();
+        }
+
+        // Toggle Sidebar (Responsive Mobile Drawer & Desktop Collapse)
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isMobile = window.innerWidth < 768;
+
+            if (isMobile) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                }
+            } else {
+                isSidebarCollapsed = !isSidebarCollapsed;
+                const texts = sidebar.querySelectorAll('.sidebar-text');
+                if (isSidebarCollapsed) {
+                    sidebar.classList.remove('w-72');
+                    sidebar.classList.add('w-[72px]');
+                    texts.forEach(el => el.classList.add('hidden'));
+                } else {
+                    sidebar.classList.remove('w-[72px]');
+                    sidebar.classList.add('w-72');
+                    texts.forEach(el => el.classList.remove('hidden'));
+                }
+            }
+        }
+
+        // Toggle Light / Dark Theme
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('medai-theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // Start a New Consultation
+        function startNewChat() {
+            currentSessionId = null;
+            chatHistory = [];
+            clearImageAttachment();
+            document.getElementById('messages-container').innerHTML = '';
+            document.getElementById('messages-container').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('chat-input').value = '';
+            autoResizeTextarea(document.getElementById('chat-input'));
+            renderSidebarHistory();
+            
+            // Close mobile sidebar if open
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+        }
+
+        // Auto-resize Textarea
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+        }
+
+        // Handle Enter Key to Send
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Populate Input from Sidebar Quick Action
+        function triggerQuickPrompt(prefixText) {
+            const input = document.getElementById('chat-input');
+            input.value = prefixText;
+            input.focus();
+            autoResizeTextarea(input);
+            if (window.innerWidth < 768) toggleSidebar();
+        }
+
+        // Send Suggested Prompt Card Directly
+        function sendSuggestedPrompt(promptText) {
+            if (isGenerating) return;
+            document.getElementById('chat-input').value = promptText;
+            if (window.innerWidth < 768 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+            sendMessage();
+        }
+
+        // Handle Medical Image Upload (Prescription / Lab Report)
+        function handleImageUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                showToast('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.'); event.target.value = ''; return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.'); event.target.value = ''; return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = String(e.target.result || '');
+                const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+                if (!match) { showToast('Không thể đọc tệp ảnh này.'); clearImageAttachment(); return; }
+                currentImageMime = match[1];
+                currentImageBase64 = match[2];
+                document.getElementById('image-preview-thumb').src = dataUrl;
+                document.getElementById('image-preview-name').textContent = file.name;
+                document.getElementById('image-preview-bar').classList.remove('hidden');
+            };
+            reader.onerror = function() { showToast('Lỗi khi đọc ảnh. Vui lòng thử lại.'); clearImageAttachment(); };
+            reader.readAsDataURL(file);
+        }
+
+        // Clear Attached Image
+        function clearImageAttachment() {
+            currentImageBase64 = null;
+            currentImageMime = null;
+            document.getElementById('medical-file-input').value = '';
+            document.getElementById('image-preview-bar').classList.add('hidden');
+        }
+
+        // Initialize Vietnamese Web Speech API
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                const micBtn = document.getElementById('mic-btn');
+                micBtn.classList.add('text-red-500', 'recording-ring');
+                showToast('Đang lắng nghe giọng nói tiếng Việt...');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const input = document.getElementById('chat-input');
+                input.value = (input.value ? input.value + ' ' : '') + transcript;
+                autoResizeTextarea(input);
+            };
+
+            recognition.onerror = () => {
+                showToast('Không thể nhận diện giọng nói. Vui lòng thử lại.');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                const micBtn = document.getElementById('mic-btn');
+                micBtn.classList.remove('text-red-500', 'recording-ring');
+            };
+        }
+
+        // Toggle Voice Recording
+        function toggleVoiceInput() {
+            if (!recognition) {
+                showToast('Trình duyệt của bạn chưa hỗ trợ nhập liệu giọng nói.');
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try { recognition.start(); }
+                catch (error) { showToast('Không thể bật micro. Hãy kiểm tra quyền truy cập micro.'); }
+            }
+        }
+
+        // Main Send Message Flow
+        async function sendMessage() {
+            if (isGenerating) return;
+
+            const inputEl = document.getElementById('chat-input');
+            const text = inputEl.value.trim();
+
+            if (!text && !currentImageBase64) return;
+
+            // Switch from Welcome Screen to Chat Container
+            document.getElementById('welcome-screen').classList.add('hidden');
+            const messagesContainer = document.getElementById('messages-container');
+            messagesContainer.classList.remove('hidden');
+
+            // Prepare User Message UI & Payload
+            const attachedImageSrc = currentImageBase64 ? `data:${currentImageMime};base64,${currentImageBase64}` : null;
+            const displayPrompt = text || "Hãy phân tích hình ảnh y tế / đơn thuốc đính kèm này giúp tôi.";
+
+            appendUserBubble(displayPrompt, attachedImageSrc);
+            persistMessageToSession('user', displayPrompt);
+
+            // Build Gemini API Content Part
+            const userParts = [{ text: displayPrompt }];
+            if (currentImageBase64) {
+                userParts.push({
+                    inlineData: {
+                        mimeType: currentImageMime,
+                        data: currentImageBase64
+                    }
+                });
+            }
+
+            chatHistory.push({ role: 'user', parts: userParts });
+
+            // Reset Input & Attachment
+            inputEl.value = '';
+            autoResizeTextarea(inputEl);
+            clearImageAttachment();
+
+            // Show AI Loading Bubble
+            isGenerating = true;
+            document.getElementById('send-btn').disabled = true;
+            const loadingId = appendLoadingBubble();
+
+            try {
+                const aiResponseText = await callGeminiWithBackoff(chatHistory);
+                removeLoadingBubble(loadingId);
+                
+                // Save AI response to history & localStorage
+                chatHistory.push({
+                    role: 'model',
+                    parts: [{ text: aiResponseText }]
+                });
+                persistMessageToSession('model', aiResponseText);
+
+                // Render AI response with smooth typing effect
+                await appendAIBubbleWithTyping(aiResponseText);
+
+            } catch (error) {
+                removeLoadingBubble(loadingId);
+                let errMsg = "⚠️ MedAI chưa thể xử lý yêu cầu. Vui lòng thử lại sau.";
+                if (error.message === 'BACKEND_NOT_CONFIGURED') errMsg = "⚠️ Máy chủ MedAI chưa được cấu hình. Vui lòng liên hệ quản trị viên.";
+                else if (error.message === 'RATE_LIMIT') errMsg = "⚠️ Bạn đang gửi yêu cầu quá nhanh. Vui lòng chờ một chút rồi thử lại.";
+                else if (error.message === 'REQUEST_TIMEOUT') errMsg = "⚠️ Yêu cầu mất quá nhiều thời gian. Hãy kiểm tra kết nối mạng và thử lại.";
+                else if (error.message === 'INVALID_REQUEST') errMsg = "⚠️ Nội dung gửi lên chưa hợp lệ. Hãy rút gọn câu hỏi hoặc kiểm tra lại ảnh đính kèm.";
+                else if (error.message === 'SERVICE_UNAVAILABLE') errMsg = "⚠️ Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại sau.";
+                persistMessageToSession('model', errMsg);
+                await appendAIBubbleWithTyping(errMsg);
+            } finally {
+                isGenerating = false;
+                document.getElementById('send-btn').disabled = false;
+            }
+        }
+
+        // Send conversation to the protected backend. No Gemini key exists in the browser.
+        function getRecentConversation(contents, maxMessages = 20) {
+            const recent = contents.slice(-maxMessages);
+            while (recent.length && recent[0].role !== 'user') recent.shift();
+            return recent;
+        }
+
+        async function callGeminiWithBackoff(contents) {
+            if (!MEDAI_API_BASE) throw new Error('BACKEND_NOT_CONFIGURED');
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
+            try {
+                const response = await fetch(`${MEDAI_API_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ contents: getRecentConversation(contents) }),
+                    signal: controller.signal
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.status === 429) throw new Error('RATE_LIMIT');
+                if (response.status === 400 || response.status === 413) throw new Error('INVALID_REQUEST');
+                if (!response.ok) throw new Error('SERVICE_UNAVAILABLE');
+                if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('SERVICE_UNAVAILABLE');
+                return data.reply.trim();
+            } catch (error) {
+                if (error.name === 'AbortError') throw new Error('REQUEST_TIMEOUT');
+                throw error;
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        // Render User Message Bubble
+        function appendUserBubble(text, imageSrc) {
+            const container = document.getElementById('messages-container');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex justify-end';
+
+            let imgHtml = '';
+            const safeImageSrc = typeof imageSrc === 'string' && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imageSrc) ? imageSrc : null;
+            if (safeImageSrc) {
+                imgHtml = `<img src="${safeImageSrc}" alt="Tài liệu y tế" class="max-h-56 rounded-2xl mb-2.5 border border-slate-200 dark:border-slate-700 object-contain">`;
+            }
+
+            wrapper.innerHTML = `
+                <div class="max-w-[85%] sm:max-w-[75%] bg-med-lightSurface dark:bg-med-darkSurface text-slate-800 dark:text-slate-100 rounded-3xl rounded-tr-md px-5 py-3.5 shadow-2xs">
+                    ${imgHtml}
+                    <p class="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">${escapeHTML(text)}</p>
+                </div>
+            `;
+            container.appendChild(wrapper);
+            scrollToBottom();
+        }
+
+        // Render AI Thinking Bubble
+        function appendLoadingBubble() {
+            const id = 'loading-' + Date.now();
+            const container = document.getElementById('messages-container');
+            const wrapper = document.createElement('div');
+            wrapper.id = id;
+            wrapper.className = 'flex items-start gap-3.5';
+
+            wrapper.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-teal-500 flex items-center justify-center text-white shrink-0 mt-0.5 ecg-heartbeat shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.5"/>
+                        <path d="M11 33H19.5L24 21L31 44L36.5 29L40 33H53" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="flex items-center gap-1.5 py-3 px-4 rounded-2xl bg-slate-50 dark:bg-med-darkSurface/60">
+                    <span class="w-2 h-2 rounded-full bg-teal-500 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-teal-500 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-teal-500 typing-dot"></span>
+                    <span class="text-xs text-slate-400 ml-2">MedAI đang phân tích dữ liệu y khoa...</span>
+                </div>
+            `;
+            container.appendChild(wrapper);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeLoadingBubble(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // Render AI Response Bubble with Smooth Progressive Typing & Action Toolbar
+        async function appendAIBubbleWithTyping(markdownText) {
+            const container = document.getElementById('messages-container');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-3.5 group';
+
+            const contentId = 'ai-content-' + Date.now();
+            const actionsId = 'ai-actions-' + Date.now();
+
+            wrapper.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-teal-500 flex items-center justify-center text-white shrink-0 mt-1 shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.5"/>
+                        <path d="M11 33H19.5L24 21L31 44L36.5 29L40 33H53" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div id="${contentId}" class="markdown-body text-sm sm:text-base text-slate-800 dark:text-slate-100"></div>
+                    
+                    <!-- Action Toolbar (Copy, Helpful Feedback) -->
+                    <div id="${actionsId}" class="hidden items-center gap-1 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/70">
+                        <button onclick="copyTextToClipboard(this)" data-raw="${encodeURIComponent(markdownText)}" title="Sao chép câu trả lời" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-med-darkSurface text-xs text-slate-500 dark:text-slate-400 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Sao chép</span>
+                        </button>
+                        <button onclick="rateResponse(this, 'up')" title="Hữu ích" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-med-darkSurface text-slate-500 dark:text-slate-400 transition-colors">
+                            <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="rateResponse(this, 'down')" title="Cần cải thiện" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-med-darkSurface text-slate-500 dark:text-slate-400 transition-colors">
+                            <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(wrapper);
+            lucide.createIcons();
+
+            const contentEl = document.getElementById(contentId);
+            const actionsEl = document.getElementById(actionsId);
+
+            // Progressive chunk typing for smooth Gemini-like rendering
+            const words = markdownText.split(' ');
+            let currentText = '';
+            const chunkSize = Math.max(2, Math.ceil(words.length / 45));
+
+            for (let i = 0; i < words.length; i += chunkSize) {
+                currentText += words.slice(i, i + chunkSize).join(' ') + ' ';
+                contentEl.innerHTML = renderSafeMarkdown(currentText);
+                scrollToBottom();
+                await new Promise(r => setTimeout(r, 18));
+            }
+
+            // Final clean render
+            contentEl.innerHTML = renderSafeMarkdown(markdownText);
+            actionsEl.classList.remove('hidden');
+            actionsEl.classList.add('flex');
+            scrollToBottom();
+        }
+
+        // Render Saved AI Response Immediately (When reopening history)
+        function appendStaticAIBubble(markdownText) {
+            const container = document.getElementById('messages-container');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-3.5 group';
+
+            wrapper.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-600 to-teal-500 flex items-center justify-center text-white shrink-0 mt-1 shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="2.5"/>
+                        <path d="M11 33H19.5L24 21L31 44L36.5 29L40 33H53" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="markdown-body text-sm sm:text-base text-slate-800 dark:text-slate-100">${renderSafeMarkdown(markdownText)}</div>
+                    <div class="flex items-center gap-1 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/70">
+                        <button onclick="copyTextToClipboard(this)" data-raw="${encodeURIComponent(markdownText)}" title="Sao chép câu trả lời" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-med-darkSurface text-xs text-slate-500 dark:text-slate-400 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Sao chép</span>
+                        </button>
+                        <button onclick="rateResponse(this, 'up')" title="Hữu ích" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-med-darkSurface text-slate-500 dark:text-slate-400 transition-colors">
+                            <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="rateResponse(this, 'down')" title="Cần cải thiện" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-med-darkSurface text-slate-500 dark:text-slate-400 transition-colors">
+                            <i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(wrapper);
+            lucide.createIcons();
+        }
+
+        // Copy AI Response to Clipboard
+        function copyTextToClipboard(btn) {
+            const rawText = decodeURIComponent(btn.getAttribute('data-raw') || '');
+            const textarea = document.createElement('textarea');
+            textarea.value = rawText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép nội dung tư vấn vào bộ nhớ tạm');
+            } catch (e) {
+                showToast('Không thể sao chép tự động');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Rate AI Response Helpful / Not Helpful
+        function rateResponse(btn, type) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.classList.remove('text-teal-600', 'dark:text-teal-400', 'text-red-500');
+            });
+            if (type === 'up') {
+                btn.classList.add('text-teal-600', 'dark:text-teal-400');
+                showToast('Cảm ơn phản hồi tích cực của bạn!');
+            } else {
+                btn.classList.add('text-red-500');
+                showToast('Cảm ơn góp ý! MedAI sẽ cải thiện chất lượng tư vấn.');
+            }
+        }
+
+        // Medical Tools Modal Management
+        function openToolModal(type) {
+            const modal = document.getElementById('tool-modal');
+            const bmiContent = document.getElementById('modal-bmi-content');
+            const emergencyContent = document.getElementById('modal-emergency-content');
+            const apikeyContent = document.getElementById('modal-apikey-content');
+            const confirmClearContent = document.getElementById('modal-confirm-clear-content');
+            const title = document.getElementById('modal-title');
+            const iconBox = document.getElementById('modal-icon-box');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            bmiContent.classList.add('hidden');
+            emergencyContent.classList.add('hidden');
+            apikeyContent.classList.add('hidden');
+            confirmClearContent.classList.add('hidden');
+
+            if (type === 'bmi') {
+                title.textContent = 'Tính chỉ số BMI & Calo (BMR)';
+                iconBox.className = 'w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="calculator" class="w-5 h-5"></i>';
+                bmiContent.classList.remove('hidden');
+            } else if (type === 'emergency') {
+                title.textContent = 'Hỗ trợ Cấp cứu Khẩn cấp';
+                iconBox.className = 'w-9 h-9 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="phone-call" class="w-5 h-5"></i>';
+                emergencyContent.classList.remove('hidden');
+            } else if (type === 'apikey') {
+                title.textContent = 'Trạng thái hệ thống';
+                iconBox.className = 'w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="server" class="w-5 h-5"></i>';
+                checkBackendStatus();
+                apikeyContent.classList.remove('hidden');
+            } else if (type === 'confirm-clear') {
+                title.textContent = 'Xóa tất cả lịch sử?';
+                iconBox.className = 'w-9 h-9 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="trash-2" class="w-5 h-5"></i>';
+                confirmClearContent.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function closeToolModal() {
+            const modal = document.getElementById('tool-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // The API key is managed only as a server-side secret. Never accept it in the browser.
+        function toggleApiKeyVisibility() { showToast('API Key được quản lý an toàn ở backend.'); }
+        function saveUserApiKey() { showToast('Không nhập API Key trên trang web. Hãy cấu hình secret ở Cloudflare.'); }
+        function clearUserApiKey() { showToast('Hãy xóa hoặc thay API Key trong Cloudflare Worker secrets.'); }
+
+        // Adult BMI reference only. For people under 18, use age/sex growth charts with a clinician.
+        function calculateHealthMetrics() {
+            const gender = document.getElementById('bmi-gender').value;
+            const age = Number(document.getElementById('bmi-age').value);
+            const heightCm = Number(document.getElementById('bmi-height').value);
+            const weightKg = Number(document.getElementById('bmi-weight').value);
+            if (!Number.isFinite(age) || !Number.isFinite(heightCm) || !Number.isFinite(weightKg) ||
+                age < 1 || age > 120 || heightCm < 50 || heightCm > 250 || weightKg < 10 || weightKg > 300) {
+                lastCalculatedMetrics = null;
+                document.getElementById('bmi-result-box').classList.add('hidden');
+                showToast('Vui lòng nhập thông số trong giới hạn hợp lệ.'); return;
+            }
+            if (age < 18) {
+                lastCalculatedMetrics = null;
+                document.getElementById('bmi-result-box').classList.add('hidden');
+                showToast('Không áp dụng ngưỡng BMI người lớn cho người dưới 18 tuổi. Hãy nhờ nhân viên y tế đánh giá theo biểu đồ tăng trưởng.'); return;
+            }
+            const heightM = heightCm / 100;
+            const bmi = (weightKg / (heightM * heightM)).toFixed(1);
+            let category = '', badgeClass = '';
+            if (bmi < 18.5) { category = 'Dưới ngưỡng tham chiếu'; badgeClass = 'bg-amber-500/15 text-amber-700 dark:text-amber-300'; }
+            else if (bmi < 23) { category = 'Trong khoảng tham chiếu'; badgeClass = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'; }
+            else if (bmi < 25) { category = 'Trên khoảng tham chiếu'; badgeClass = 'bg-orange-500/15 text-orange-700 dark:text-orange-300'; }
+            else { category = 'BMI cao hơn ngưỡng tham chiếu'; badgeClass = 'bg-red-500/15 text-red-700 dark:text-red-300'; }
+            let bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age);
+            bmr += (gender === 'male') ? 5 : -161;
+            const bmrRounded = Math.round(bmr);
+            lastCalculatedMetrics = { gender: gender === 'male' ? 'Nam' : 'Nữ', age, heightCm, weightKg, bmi, category, bmrRounded };
+            document.getElementById('bmi-score').textContent = bmi;
+            const catEl = document.getElementById('bmi-category');
+            catEl.textContent = category;
+            catEl.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}`;
+            document.getElementById('bmr-score').textContent = `${bmrRounded.toLocaleString('vi-VN')} kcal/ngày (ước tính)`;
+            document.getElementById('bmi-result-box').classList.remove('hidden');
+        }
+
+        // Send BMI Results to MedAI Chat
+        function askMedAIAboutBMI() {
+            if (!lastCalculatedMetrics) return;
+            const m = lastCalculatedMetrics;
+            closeToolModal();
+            const prompt = `Tôi là người trưởng thành, ${m.gender}, ${m.age} tuổi. Công cụ ước tính BMI là ${m.bmi} (${m.category}) và BMR khoảng ${m.bmrRounded} kcal/ngày. Hãy giải thích giới hạn của các chỉ số này và đưa ra lời khuyên sức khỏe tổng quát, cân bằng, không áp đặt mục tiêu cân nặng hoặc chế độ ăn kiêng cực đoan.`;
+            sendSuggestedPrompt(prompt);
+        }
+
+        // Helpers
+        function scrollToBottom() {
+            const container = document.getElementById('chat-scroll-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>

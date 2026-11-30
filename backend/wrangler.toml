@@ -1,0 +1,18 @@
+name = "medai-api"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+# Comma-separated exact origins. Replace with your GitHub Pages URL.
+ALLOWED_ORIGINS = "https://YOUR-USERNAME.github.io"
+# Set GEMINI_MODEL as a Worker variable if you want to override the default.
+GEMINI_MODEL = "gemini-2.5-flash"
+
+# Cloudflare per-IP rate limiting: 20 requests per 60 seconds.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 20
+period = 60
