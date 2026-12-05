@@ -652,6 +652,92 @@
             }
         });
 
+        // ==========================================
+        // 3. GIAO DIỆN SÁNG/TỐI, SIDEBAR & TIỆN ÍCH
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+            applyTheme(isDark);
+        }
+
+        function toggleTheme() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isCurrentlyDark);
+        }
+
+        function applyTheme(isDark) {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+
+            if (isDark) {
+                html.classList.add('dark');
+                html.classList.remove('light');
+                localStorage.setItem(STORAGE_KEYS.THEME, 'dark');
+                if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+                if (themeText) themeText.textContent = 'Chế độ sáng';
+            } else {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                localStorage.setItem(STORAGE_KEYS.THEME, 'light');
+                if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+                if (themeText) themeText.textContent = 'Chế độ tối';
+            }
+            lucide.createIcons();
+        }
+
+        function toggleSidebar(forceState = null) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar) return;
+
+            if (window.innerWidth < 768) {
+                const shouldOpen = forceState !== null ? forceState : sidebar.classList.contains('-translate-x-full');
+                if (shouldOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    if (overlay) overlay.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    if (overlay) overlay.classList.add('hidden');
+                }
+            } else {
+                sidebar.classList.toggle('md:hidden');
+            }
+        }
+
+        function toggleModelMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('modelDropdownMenu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('modelDropdownMenu');
+            const btn = document.getElementById('modelDropdownBtn');
+            if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && btn && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
         function selectModel(provider, model, label) {
             state.provider = provider;
             state.model = model;
@@ -910,8 +996,16 @@
 
         function togglePasswordVisibility(inputId, btn) {
             const input = document.getElementById(inputId);
+            if (!input) return;
             const isPassword = input.type === 'password';
             input.type = isPassword ? 'text' : 'password';
+            const icon = btn ? btn.querySelector('i') : null;
+            if (icon) {
+                icon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+                lucide.createIcons();
+            }
+        }
+
         async function saveApiSettings() {
             const groqVal = document.getElementById('groqApiKeyInput').value.trim();
             const geminiVal = document.getElementById('geminiApiKeyInput').value.trim();
@@ -1313,6 +1407,45 @@ NGUYÊN TẮC TƯ VẤN Y KHOA BẮT BUỘC:
             try {
                 let fullResponse = '';
                 if (state.demoMode && !hasActiveKey) {
+                    fullResponse = await streamDemoResponse(text, aiBubbleElements.contentEl);
+                } else if (state.provider === 'groq') {
+                    fullResponse = await streamGroqChat(currentChat.messages, aiBubbleElements.contentEl);
+                } else {
+                    fullResponse = await callGeminiChat(currentChat.messages, aiBubbleElements.contentEl);
+                }
+
+                currentChat.messages.push({ role: 'assistant', content: fullResponse });
+                currentChat.updatedAt = Date.now();
+                saveChatsToStorage();
+                finalizeAiMessageDOM(aiBubbleElements, fullResponse, aiMsgIndex);
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    const partial = aiBubbleElements.rawText || '*Đã dừng tạo phản hồi.*';
+                    currentChat.messages.push({ role: 'assistant', content: partial });
+                    saveChatsToStorage();
+                    finalizeAiMessageDOM(aiBubbleElements, partial, aiMsgIndex);
+                } else {
+                    aiBubbleElements.iconEl.classList.remove('ai-thinking-icon');
+                    aiBubbleElements.contentEl.innerHTML = `
+                        <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 space-y-2.5">
+                            <div class="font-semibold text-sm flex items-center gap-2">
+                                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                                <span>Không thể kết nối tới AI</span>
+                            </div>
+                            <p class="text-xs leading-relaxed">${escapeHtml(err.message)}</p>
+                            <button onclick="openApiModal()" class="px-3.5 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors">
+                                Kiểm tra lại API Key
+                            </button>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
+            } finally {
+                setGeneratingState(false);
+                scrollToBottom();
+            }
+        }
+
         // Kiểm tra lỗi có phải do model bị ngừng hỗ trợ hoặc không tồn tại hay không
         function isModelUnavailableError(status, errMessage) {
             const lower = (errMessage || '').toLowerCase();
