@@ -297,56 +297,8 @@
                     </button>
 
                     <!-- Menu thả xuống chọn Model -->
-                    <div id="modelDropdownMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#1e1f20] shadow-xl border border-slate-200/80 dark:border-slate-700/80 p-1.5 z-50">
-                        <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            Mô hình Groq (Miễn phí & Siêu tốc)
-                        </div>
-                        <button onclick="selectModel('groq', 'llama-3.3-70b-versatile', 'Llama 3.3 70B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="llama-3.3-70b-versatile">
-                            <div>
-                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                                    Llama 3.3 70B Versatile
-                                    <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-teal-300 font-semibold">Khuyên dùng</span>
-                                </div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tư vấn y khoa toàn diện, chính xác cao</div>
-                            </div>
-                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon"></i>
-                        </button>
-
-                        <button onclick="selectModel('groq', 'llama-3.1-8b-instant', 'Llama 3.1 8B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="llama-3.1-8b-instant">
-                            <div>
-                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">Llama 3.1 8B Instant</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Phản hồi tức thì, tra cứu nhanh</div>
-                            </div>
-                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
-                        </button>
-
-                        <button onclick="selectModel('groq', 'deepseek-r1-distill-llama-70b', 'DeepSeek R1 70B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="deepseek-r1-distill-llama-70b">
-                            <div>
-                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">DeepSeek R1 Distill 70B</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Suy luận lâm sàng sâu & phân tích xét nghiệm</div>
-                            </div>
-                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
-                        </button>
-
-                        <button onclick="selectModel('groq', 'gemma2-9b-it', 'Gemma 2 9B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="gemma2-9b-it">
-                            <div>
-                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">Gemma 2 9B IT</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Nhẹ nhàng, mượt mà trên Groq</div>
-                            </div>
-                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
-                        </button>
-
-                        <div class="my-1 border-t border-slate-200/70 dark:border-slate-700/70"></div>
-                        <div class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            Tùy chọn khác
-                        </div>
-                        <button onclick="selectModel('gemini', 'gemini-2.5-flash', 'Gemini 2.5 Flash')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="gemini-2.5-flash">
-                            <div>
-                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">Google Gemini 2.5 Flash</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cần API Key riêng từ Google AI Studio</div>
-                            </div>
-                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
-                        </button>
+                    <div id="modelDropdownMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-84 rounded-2xl bg-white dark:bg-[#1e1f20] shadow-xl border border-slate-200/80 dark:border-slate-700/80 p-1.5 z-50 max-h-[75vh] overflow-y-auto">
+                        <!-- Danh sách model sẽ được render động dựa trên Groq API thực tế hoặc Gemini -->
                     </div>
                 </div>
             </div>
@@ -590,6 +542,7 @@
                     <select id="personaSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#131314] border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500">
                         <option value="general">Bác sĩ đa khoa tư vấn (Sàng lọc triệu chứng & định hướng khám)</option>
                         <option value="pharmacist">Dược sĩ lâm sàng (Giải thích thuốc, liều dùng & tương tác)</option>
+                        <option value="lab">Chuyên gia xét nghiệm (Phân tích chỉ số máu, sinh hóa & nước tiểu)</option>
                         <option value="nutrition">Chuyên gia dinh dưỡng & lối sống (Chế độ ăn bệnh lý & phòng ngừa)</option>
                     </select>
                 </div>
@@ -641,18 +594,27 @@
             PROVIDER: 'medai_provider',
             MODEL: 'medai_model',
             MODEL_LABEL: 'medai_model_label',
+            GROQ_MODELS_CACHE: 'medai_groq_models_cache',
             PERSONA: 'medai_persona',
             DEMO_MODE: 'medai_demo_mode',
             CHATS: 'medai_chats_v1',
             THEME: 'medai_theme'
         };
 
+        const EXCLUDED_MODEL_KEYWORDS = ['whisper', 'tts', 'playai', 'guard', 'safeguard', 'embed', 'orpheus'];
+
+        const GEMINI_MODELS = [
+            { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', desc: 'Tốc độ cao, đa năng (Google AI Studio)' },
+            { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', desc: 'Suy luận y khoa chuyên sâu' }
+        ];
+
         let state = {
             provider: localStorage.getItem(STORAGE_KEYS.PROVIDER) || 'groq',
-            model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'llama-3.3-70b-versatile',
-            modelLabel: localStorage.getItem(STORAGE_KEYS.MODEL_LABEL) || 'Llama 3.3 70B (Groq)',
+            model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'llama-3.1-8b-instant',
+            modelLabel: localStorage.getItem(STORAGE_KEYS.MODEL_LABEL) || 'Llama 3.1 8B Instant (Groq)',
             groqKey: localStorage.getItem(STORAGE_KEYS.GROQ_KEY) || '',
             geminiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '',
+            availableGroqModels: JSON.parse(localStorage.getItem(STORAGE_KEYS.GROQ_MODELS_CACHE) || '[]'),
             persona: localStorage.getItem(STORAGE_KEYS.PERSONA) || 'general',
             demoMode: localStorage.getItem(STORAGE_KEYS.DEMO_MODE) === 'true',
             chats: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS) || '[]'),
@@ -669,93 +631,24 @@
         });
 
         // ==========================================
-        // 2. KHỞI TẠO GIAO DIỆN KHI TẢI TRANG
+        // 2. KHỞI TẠO GIAO DIỆN & TỰ ĐỘNG TẢI MODEL
         // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             initTheme();
             updateApiStatusUI();
+            renderModelDropdown();
             updateModelUI();
             updatePersonaUI();
             renderChatHistory();
             lucide.createIcons();
-        });
 
-        function initTheme() {
-            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-            
-            document.documentElement.classList.toggle('dark', isDark);
-            updateThemeButtonUI(isDark);
-        }
-
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
-            updateThemeButtonUI(isDark);
-        }
-
-        function updateThemeButtonUI(isDark) {
-            const icon = document.getElementById('themeIcon');
-            const text = document.getElementById('themeText');
-            if (isDark) {
-                icon.setAttribute('data-lucide', 'sun');
-                text.textContent = 'Chế độ sáng';
-            } else {
-                icon.setAttribute('data-lucide', 'moon');
-                text.textContent = 'Chế độ tối';
-            }
-            lucide.createIcons();
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toastNotification');
-            const msgEl = document.getElementById('toastMessage');
-            msgEl.textContent = message;
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            toast.classList.add('opacity-100');
-            
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none');
-                toast.classList.remove('opacity-100');
-            }, 3000);
-        }
-
-        // ==========================================
-        // 3. QUẢN LÝ SIDEBAR & DROPDOWN MODEL
-        // ==========================================
-        function toggleSidebar(forceState) {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            const isMobile = window.innerWidth < 768;
-
-            if (isMobile) {
-                const isOpen = !sidebar.classList.contains('-translate-x-full');
-                const shouldOpen = forceState !== undefined ? forceState : !isOpen;
-                if (shouldOpen) {
-                    sidebar.classList.remove('-translate-x-full');
-                    overlay.classList.remove('hidden');
-                } else {
-                    sidebar.classList.add('-translate-x-full');
-                    overlay.classList.add('hidden');
+            // Tự động làm mới danh sách model thực tế từ Groq nếu đã lưu API Key
+            if (state.groqKey) {
+                try {
+                    await fetchAndSyncGroqModels(state.groqKey, true);
+                } catch (e) {
+                    console.warn('Không thể tự động làm mới danh sách model Groq khi khởi động:', e.message);
                 }
-            } else {
-                sidebar.classList.toggle('md:hidden');
-            }
-        }
-
-        function toggleModelMenu(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('modelDropdownMenu');
-            menu.classList.toggle('hidden');
-        }
-
-        document.addEventListener('click', (e) => {
-            const menu = document.getElementById('modelDropdownMenu');
-            const btn = document.getElementById('modelDropdownBtn');
-            if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
-                menu.classList.add('hidden');
             }
         });
 
@@ -768,10 +661,190 @@
             localStorage.setItem(STORAGE_KEYS.MODEL, model);
             localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, label);
 
+            renderModelDropdown();
             updateModelUI();
             updateApiStatusUI();
             document.getElementById('modelDropdownMenu').classList.add('hidden');
             showToast(`Đã chuyển sang ${label}`);
+        }
+
+        // Chuyển đổi mã Model ID thành tên hiển thị thân thiện & phân loại
+        function formatGroqModelDisplay(id) {
+            const lower = id.toLowerCase();
+            let badge = '';
+            let desc = `ID: ${id}`;
+
+            if (lower.includes('llama-4')) {
+                badge = 'Mới nhất';
+                desc = 'Thế hệ Llama 4 đa năng, suy luận mạnh';
+            } else if (lower.includes('gpt-oss-120b')) {
+                badge = 'Siêu mạnh';
+                desc = 'Mô hình 120B chuyên sâu & phân tích phức tạp';
+            } else if (lower.includes('qwen')) {
+                badge = 'Khuyên dùng';
+                desc = 'Hiểu tiếng Việt & y khoa xuất sắc';
+            } else if (lower.includes('llama-3.3')) {
+                badge = 'Khuyên dùng';
+                desc = 'Cân bằng tốc độ và độ chính xác y khoa';
+            } else if (lower.includes('deepseek')) {
+                badge = 'Suy luận';
+                desc = 'Phân tích lâm sàng từng bước';
+            } else if (lower.includes('kimi')) {
+                badge = 'Ngữ cảnh dài';
+                desc = 'Đọc hiểu bệnh án & xét nghiệm dài';
+            } else if (lower.includes('8b-instant')) {
+                badge = 'Siêu tốc';
+                desc = 'Phản hồi tức thì trong tích tắc';
+            }
+
+            // Tạo tên ngắn gọn dễ đọc từ model ID
+            const cleanName = id
+                .split('/')
+                .pop()
+                .replace(/-/g, ' ')
+                .replace(/\b\w/g, c => c.toUpperCase());
+
+            return {
+                id,
+                name: cleanName,
+                label: `${cleanName} (Groq)`,
+                badge,
+                desc
+            };
+        }
+
+        // Tính điểm ưu tiên sắp xếp model mạnh nhất lên đầu
+        function getModelPriorityScore(id) {
+            const lower = id.toLowerCase();
+            if (lower.includes('llama-4')) return 100;
+            if (lower.includes('gpt-oss-120b')) return 95;
+            if (lower.includes('qwen') && lower.includes('32b')) return 90;
+            if (lower.includes('qwen')) return 88;
+            if (lower.includes('llama-3.3')) return 85;
+            if (lower.includes('deepseek')) return 82;
+            if (lower.includes('kimi')) return 80;
+            if (lower.includes('gpt-oss-20b')) return 78;
+            if (lower.includes('llama-3.1-8b-instant')) return 75;
+            if (lower.includes('gemma')) return 70;
+            return 50;
+        }
+
+        // Gọi GET /openai/v1/models để tải và lọc các model chat thực tế từ Groq
+        async function fetchAndSyncGroqModels(apiKey, silent = false) {
+            const res = await fetch('https://api.groq.com/openai/v1/models', {
+                headers: { 'Authorization': `Bearer ${apiKey}` }
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData?.error?.message || `Mã lỗi HTTP ${res.status}: Không thể lấy danh sách model từ Groq.`);
+            }
+
+            const data = await res.json();
+            const rawList = Array.isArray(data.data) ? data.data : [];
+
+            // Lọc bỏ các model không phải chat văn bản
+            const chatModels = rawList
+                .filter(m => m && m.id)
+                .filter(m => {
+                    const lower = m.id.toLowerCase();
+                    return !EXCLUDED_MODEL_KEYWORDS.some(kw => lower.includes(kw));
+                })
+                .sort((a, b) => getModelPriorityScore(b.id) - getModelPriorityScore(a.id))
+                .map(m => formatGroqModelDisplay(m.id));
+
+            if (chatModels.length === 0) {
+                throw new Error('Tài khoản Groq này hiện không có model chat văn bản nào khả dụng.');
+            }
+
+            state.availableGroqModels = chatModels;
+            localStorage.setItem(STORAGE_KEYS.GROQ_MODELS_CACHE, JSON.stringify(chatModels));
+
+            // Nếu đang chọn Groq nhưng model hiện tại không nằm trong danh sách thực tế -> tự động chọn model đầu tiên
+            if (state.provider === 'groq') {
+                const stillValid = chatModels.some(m => m.id === state.model);
+                if (!stillValid) {
+                    state.model = chatModels[0].id;
+                    state.modelLabel = chatModels[0].label;
+                    localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+                    localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, state.modelLabel);
+                    if (!silent) {
+                        showToast(`Đã tự động chuyển sang model khả dụng: ${state.modelLabel}`);
+                    }
+                }
+            }
+
+            renderModelDropdown();
+            updateModelUI();
+            return chatModels;
+        }
+
+        // Render danh sách model vào dropdown menu trên Header
+        function renderModelDropdown() {
+            const menu = document.getElementById('modelDropdownMenu');
+            if (!menu) return;
+
+            const groqList = state.availableGroqModels.length > 0
+                ? state.availableGroqModels
+                : [
+                    formatGroqModelDisplay('llama-3.1-8b-instant'),
+                    formatGroqModelDisplay('llama-3.3-70b-versatile')
+                ];
+
+            const groqHtml = groqList.map(m => `
+                <button onclick="selectModel('groq', '${escapeHtml(m.id)}', '${escapeHtml(m.label)}')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="${escapeHtml(m.id)}">
+                    <div class="min-w-0 pr-2">
+                        <div class="text-sm font-medium text-slate-800 dark:text-slate-100 flex items-center gap-1.5 flex-wrap">
+                            <span class="truncate">${escapeHtml(m.name)}</span>
+                            ${m.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-teal-300 font-semibold shrink-0">${escapeHtml(m.badge)}</span>` : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(m.desc)} • <code class="text-[10px]">${escapeHtml(m.id)}</code></div>
+                    </div>
+                    <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden shrink-0"></i>
+                </button>
+            `).join('');
+
+            const geminiHtml = GEMINI_MODELS.map(m => `
+                <button onclick="selectModel('gemini', '${escapeHtml(m.id)}', '${escapeHtml(m.label)}')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="${escapeHtml(m.id)}">
+                    <div class="min-w-0 pr-2">
+                        <div class="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(m.label)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(m.desc)}</div>
+                    </div>
+                    <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden shrink-0"></i>
+                </button>
+            `).join('');
+
+            menu.innerHTML = `
+                <div class="px-3 py-1.5 flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Groq Cloud (${state.availableGroqModels.length > 0 ? state.availableGroqModels.length + ' model khả dụng' : 'Mặc định'})
+                    </span>
+                    ${state.groqKey ? `<button onclick="refreshGroqModelsFromMenu(event)" class="text-[11px] text-blue-600 dark:text-teal-400 hover:underline font-medium">Làm mới</button>` : ''}
+                </div>
+                <div class="space-y-0.5">
+                    ${groqHtml}
+                </div>
+                <div class="my-1.5 border-t border-slate-200/70 dark:border-slate-700/70"></div>
+                <div class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Google Gemini (Tùy chọn)
+                </div>
+                <div class="space-y-0.5">
+                    ${geminiHtml}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        async function refreshGroqModelsFromMenu(e) {
+            e.stopPropagation();
+            if (!state.groqKey) return;
+            showToast('Đang đồng bộ danh sách model từ Groq...');
+            try {
+                const models = await fetchAndSyncGroqModels(state.groqKey, true);
+                showToast(`Đã cập nhật ${models.length} model thực tế từ Groq!`);
+            } catch (err) {
+                showToast(`Lỗi đồng bộ: ${err.message}`);
+            }
         }
 
         function updateModelUI() {
@@ -779,6 +852,7 @@
             document.querySelectorAll('.model-option').forEach(btn => {
                 const isSelected = btn.getAttribute('data-model') === state.model;
                 const check = btn.querySelector('.check-icon');
+                if (!check) return;
                 if (isSelected) {
                     btn.classList.add('bg-blue-50/70', 'dark:bg-slate-800/70');
                     check.classList.remove('hidden');
@@ -838,11 +912,7 @@
             const input = document.getElementById(inputId);
             const isPassword = input.type === 'password';
             input.type = isPassword ? 'text' : 'password';
-            btn.innerHTML = isPassword ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
-            lucide.createIcons();
-        }
-
-        function saveApiSettings() {
+        async function saveApiSettings() {
             const groqVal = document.getElementById('groqApiKeyInput').value.trim();
             const geminiVal = document.getElementById('geminiApiKeyInput').value.trim();
             const personaVal = document.getElementById('personaSelect').value;
@@ -851,15 +921,6 @@
             state.geminiKey = geminiVal;
             state.persona = personaVal;
             state.provider = modalSelectedProvider;
-
-            // Tự động khớp model với provider nếu cần
-            if (state.provider === 'groq' && state.model.startsWith('gemini')) {
-                state.model = 'llama-3.3-70b-versatile';
-                state.modelLabel = 'Llama 3.3 70B (Groq)';
-            } else if (state.provider === 'gemini' && !state.model.startsWith('gemini')) {
-                state.model = 'gemini-2.5-flash';
-                state.modelLabel = 'Gemini 2.5 Flash';
-            }
 
             if ((state.provider === 'groq' && state.groqKey) || (state.provider === 'gemini' && state.geminiKey)) {
                 state.demoMode = false;
@@ -870,14 +931,27 @@
             localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, state.geminiKey);
             localStorage.setItem(STORAGE_KEYS.PERSONA, state.persona);
             localStorage.setItem(STORAGE_KEYS.PROVIDER, state.provider);
-            localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
-            localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, state.modelLabel);
 
+            // Tự động tải danh sách model thực tế nếu có Groq Key
+            if (state.provider === 'groq' && state.groqKey) {
+                try {
+                    await fetchAndSyncGroqModels(state.groqKey, true);
+                } catch (err) {
+                    console.warn('Lỗi tải model khi lưu:', err.message);
+                }
+            } else if (state.provider === 'gemini' && !state.model.startsWith('gemini')) {
+                state.model = 'gemini-2.5-flash';
+                state.modelLabel = 'Gemini 2.5 Flash';
+                localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+                localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, state.modelLabel);
+            }
+
+            renderModelDropdown();
             updateApiStatusUI();
             updateModelUI();
             updatePersonaUI();
             closeApiModal();
-            showToast('Đã lưu cài đặt API & Trợ lý y tế!');
+            showToast('Đã lưu cài đặt API & đồng bộ model thành công!');
 
             if (state.pendingPromptAfterKey) {
                 const promptToSend = state.pendingPromptAfterKey;
@@ -908,21 +982,15 @@
 
             resultBox.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-600', 'bg-rose-500/10', 'text-rose-600');
             resultBox.classList.add('bg-blue-500/10', 'text-blue-600', 'dark:text-blue-300');
-            resultBox.textContent = 'Đang kiểm tra kết nối tới máy chủ AI...';
+            resultBox.textContent = 'Đang kiểm tra kết nối & tải danh sách model thực tế...';
             btn.disabled = true;
 
             try {
                 if (modalSelectedProvider === 'groq') {
                     if (!groqVal) throw new Error('Vui lòng nhập Groq API Key (gsk_...) trước khi kiểm tra.');
-                    const res = await fetch('https://api.groq.com/openai/v1/models', {
-                        headers: { 'Authorization': `Bearer ${groqVal}` }
-                    });
-                    if (!res.ok) {
-                        const errData = await res.json().catch(() => ({}));
-                        throw new Error(errData?.error?.message || `Mã lỗi HTTP ${res.status}: API Key không hợp lệ.`);
-                    }
+                    const models = await fetchAndSyncGroqModels(groqVal, true);
                     resultBox.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-                    resultBox.textContent = 'Kết nối Groq API thành công! Bạn có thể nhấn "Lưu cài đặt" để bắt đầu.';
+                    resultBox.textContent = `Kết nối Groq API thành công! Đã tìm thấy ${models.length} model chat khả dụng (Ưu tiên: ${models[0].name}). Nhấn "Lưu cài đặt" để bắt đầu.`;
                 } else {
                     if (!geminiVal) throw new Error('Vui lòng nhập Google Gemini API Key trước khi kiểm tra.');
                     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiVal)}`);
@@ -981,6 +1049,7 @@
             const labels = {
                 general: 'Bác sĩ đa khoa',
                 pharmacist: 'Dược sĩ lâm sàng',
+                lab: 'Chuyên gia xét nghiệm',
                 nutrition: 'Chuyên gia dinh dưỡng'
             };
             document.getElementById('headerPersonaText').textContent = labels[state.persona] || 'Bác sĩ đa khoa';
@@ -1175,6 +1244,7 @@
             const personaPrompts = {
                 general: "Bạn là MedAI, một trợ lý AI y tế thông minh, tận tâm và chuẩn mực đóng vai trò Bác sĩ đa khoa tư vấn ban đầu.",
                 pharmacist: "Bạn là MedAI, đóng vai trò Dược sĩ lâm sàng giàu kinh nghiệm, chuyên giải thích cơ chế tác dụng, liều dùng an toàn, tác dụng phụ và tương tác thuốc.",
+                lab: "Bạn là MedAI, đóng vai trò Chuyên gia xét nghiệm y khoa, chuyên giải thích chi tiết ý nghĩa từng chỉ số huyết học, sinh hóa, miễn dịch và định hướng theo dõi lâm sàng.",
                 nutrition: "Bạn là MedAI, đóng vai trò Chuyên gia dinh dưỡng lâm sàng & Y học lối sống, chuyên tư vấn chế độ ăn uống khoa học phù hợp từng tình trạng sức khỏe."
             };
 
@@ -1182,12 +1252,13 @@
 
 NGUYÊN TẮC TƯ VẤN Y KHOA BẮT BUỘC:
 1. Ngôn ngữ: Trả lời hoàn toàn bằng tiếng Việt tự nhiên, rõ ràng, đồng cảm và dễ hiểu với người bệnh.
-2. Cấu trúc trình bày khoa học bằng Markdown:
+2. Khai thác thêm thông tin: Nếu người dùng mô tả triệu chứng còn chung chung, hãy chủ động hỏi thêm 2-3 câu hỏi sàng lọc ngắn gọn (ví dụ: thời gian khởi phát, mức độ đau/sốt, triệu chứng đi kèm, tiền sử bệnh nền hoặc thuốc đang dùng).
+3. Cấu trúc trình bày khoa học bằng Markdown:
    - **Phân tích & Nguyên nhân có thể**: Giải thích ngắn gọn, dễ hiểu các khả năng liên quan.
    - **Hướng dẫn chăm sóc / Theo dõi tại nhà**: Các bước an toàn, thực tế có thể áp dụng.
-   - **⚠️ Dấu hiệu cảnh báo cần đi khám ngay**: Liệt kê rõ các triệu chứng "cờ đỏ" cần tới cơ sở y tế hoặc gọi cấp cứu 115.
-3. Không bao giờ tự ý kê đơn thuốc kháng sinh hoặc thuốc kê đơn đặc trị với liều lượng khẳng định thay bác sĩ.
-4. Luôn kết thúc bằng một lưu ý ngắn gọn nhắc người dùng thông tin chỉ mang tính chất tham khảo y khoa, nên thăm khám trực tiếp bác sĩ để có chẩn đoán chính xác.`;
+   - **⚠️ Dấu hiệu cảnh báo đỏ (Red Flags) cần đi cấp cứu ngay**: Liệt kê rõ các triệu chứng nguy hiểm cần tới cơ sở y tế ngay lập tức hoặc gọi cấp cứu 115.
+4. Không bao giờ tự ý kê đơn thuốc kháng sinh hoặc thuốc kê đơn đặc trị với liều lượng khẳng định thay bác sĩ.
+5. Luôn kết thúc bằng một lưu ý ngắn gọn nhắc người dùng thông tin chỉ mang tính chất tham khảo y khoa, nên thăm khám trực tiếp bác sĩ để có chẩn đoán chính xác.`;
         }
 
         async function sendMessage(overrideText = null) {
@@ -1242,47 +1313,25 @@ NGUYÊN TẮC TƯ VẤN Y KHOA BẮT BUỘC:
             try {
                 let fullResponse = '';
                 if (state.demoMode && !hasActiveKey) {
-                    fullResponse = await streamDemoResponse(text, aiBubbleElements.contentEl);
-                } else if (state.provider === 'groq') {
-                    fullResponse = await streamGroqChat(currentChat.messages, aiBubbleElements.contentEl);
-                } else {
-                    fullResponse = await callGeminiChat(currentChat.messages, aiBubbleElements.contentEl);
-                }
-
-                currentChat.messages.push({ role: 'assistant', content: fullResponse });
-                saveChatsToStorage();
-                finalizeAiMessageDOM(aiBubbleElements, fullResponse, aiMsgIndex);
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    const partialText = aiBubbleElements.rawText || '*Đã dừng tạo câu trả lời.*';
-                    currentChat.messages.push({ role: 'assistant', content: partialText });
-                    saveChatsToStorage();
-                    finalizeAiMessageDOM(aiBubbleElements, partialText, aiMsgIndex);
-                } else {
-                    const errorHtml = `
-                        <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm space-y-2">
-                            <div class="font-semibold flex items-center gap-1.5">
-                                <i data-lucide="alert-circle" class="w-4 h-4"></i>
-                                <span>Không thể kết nối tới AI</span>
-                            </div>
-                            <p class="text-xs">${escapeHtml(error.message)}</p>
-                            <button onclick="openApiModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition-colors">
-                                Kiểm tra lại API Key
-                            </button>
-                        </div>
-                    `;
-                    aiBubbleElements.contentEl.innerHTML = errorHtml;
-                    aiBubbleElements.iconEl.classList.remove('ai-thinking-icon');
-                    lucide.createIcons();
-                }
-            } finally {
-                setGeneratingState(false);
-                scrollToBottom();
-            }
+        // Kiểm tra lỗi có phải do model bị ngừng hỗ trợ hoặc không tồn tại hay không
+        function isModelUnavailableError(status, errMessage) {
+            const lower = (errMessage || '').toLowerCase();
+            const modelKeywords = [
+                'decommissioned',
+                'does not exist',
+                'not supported',
+                'model_not_found',
+                'no longer supported',
+                'invalid model',
+                'not found'
+            ];
+            if (status === 404) return true;
+            if (status === 400 && (lower.includes('model') || modelKeywords.some(k => lower.includes(k)))) return true;
+            return modelKeywords.some(k => lower.includes(k));
         }
 
-        // Gọi API Groq với Streaming thời gian thực
-        async function streamGroqChat(messages, targetEl) {
+        // Gọi API Groq với Streaming thời gian thực + Tự động dự phòng (Auto-Fallback)
+        async function streamGroqChat(messages, targetEl, isRetry = false) {
             state.abortController = new AbortController();
             const apiMessages = [
                 { role: 'system', content: getMedicalSystemPrompt() },
@@ -1307,7 +1356,29 @@ NGUYÊN TẮC TƯ VẤN Y KHOA BẮT BUỘC:
 
             if (!response.ok) {
                 const errJson = await response.json().catch(() => ({}));
-                throw new Error(errJson?.error?.message || `Lỗi Groq API (${response.status}). Vui lòng kiểm tra lại API Key.`);
+                const errMsg = errJson?.error?.message || `Lỗi Groq API (${response.status})`;
+
+                // Tự động chuyển đổi sang model hợp lệ tốt nhất hiện có trên tài khoản và gửi lại ngay
+                if (!isRetry && isModelUnavailableError(response.status, errMsg)) {
+                    const failedModelId = state.model;
+                    targetEl.innerHTML = `<span class="text-blue-600 dark:text-teal-400 text-sm">Model <code>${escapeHtml(failedModelId)}</code> không khả dụng, MedAI đang tự động chuyển sang model tốt nhất hiện có...</span>`;
+
+                    const freshModels = await fetchAndSyncGroqModels(state.groqKey, true);
+                    const fallbackModel = freshModels.find(m => m.id !== failedModelId) || freshModels[0];
+
+                    if (fallbackModel) {
+                        state.model = fallbackModel.id;
+                        state.modelLabel = fallbackModel.label;
+                        localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+                        localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, state.modelLabel);
+                        renderModelDropdown();
+                        updateModelUI();
+                        showToast(`Đã tự động chuyển sang ${fallbackModel.label}`);
+                        return await streamGroqChat(messages, targetEl, true);
+                    }
+                }
+
+                throw new Error(errMsg);
             }
 
             const reader = response.body.getReader();
