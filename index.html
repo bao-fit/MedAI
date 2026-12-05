@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAI - Trợ Lý AI Y Tế Thông Minh</title>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gemini: {
+                            lightBg: '#ffffff',
+                            lightSidebar: '#f0f4f9',
+                            lightSurface: '#f0f4f9',
+                            lightHover: '#e3e8ee',
+                            darkBg: '#131314',
+                            darkSidebar: '#1e1f20',
+                            darkSurface: '#1e1f20',
+                            darkHover: '#2c2d2f',
+                            blue: '#1a73e8',
+                            teal: '#00bfa5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        /* Tùy chỉnh thanh cuộn tinh tế giống Gemini */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.55);
+        }
+
+        /* Hiệu ứng chữ Gradient tiêu đề MedAI */
+        .medai-gradient-text {
+            background: linear-gradient(135deg, #1a73e8 0%, #009688 50%, #00bfa5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hiệu ứng lấp lánh khi AI đang suy nghĩ */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.12) rotate(12deg); opacity: 0.8; }
+        }
+        .ai-thinking-icon {
+            animation: pulseGlow 1.6s infinite ease-in-out;
+        }
+
+        /* Định dạng nội dung Markdown của trợ lý y tế */
+        .prose-medai {
+            font-size: 0.96rem;
+            line-height: 1.72;
+        }
+        .prose-medai p {
+            margin-bottom: 0.85rem;
+        }
+        .prose-medai p:last-child {
+            margin-bottom: 0;
+        }
+        .prose-medai h1, .prose-medai h2, .prose-medai h3, .prose-medai h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.55rem;
+            color: inherit;
+        }
+        .prose-medai h2 { font-size: 1.15rem; }
+        .prose-medai h3 { font-size: 1.03rem; }
+        .prose-medai ul, .prose-medai ol {
+            margin-bottom: 0.9rem;
+            padding-left: 1.4rem;
+        }
+        .prose-medai ul { list-style-type: disc; }
+        .prose-medai ol { list-style-type: decimal; }
+        .prose-medai li {
+            margin-bottom: 0.35rem;
+        }
+        .prose-medai strong {
+            font-weight: 600;
+        }
+        .prose-medai blockquote {
+            border-left: 3.5px solid #00bfa5;
+            background: rgba(0, 191, 165, 0.08);
+            padding: 0.65rem 1rem;
+            border-radius: 0 0.75rem 0.75rem 0;
+            margin: 0.9rem 0;
+            font-size: 0.92rem;
+        }
+        .prose-medai table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.88rem;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .prose-medai th, .prose-medai td {
+            border: 1px solid rgba(156, 163, 175, 0.3);
+            padding: 0.55rem 0.75rem;
+            text-align: left;
+        }
+        .prose-medai th {
+            background: rgba(26, 115, 232, 0.08);
+            font-weight: 600;
+        }
+        .prose-medai code {
+            background: rgba(156, 163, 175, 0.18);
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-size: 0.85em;
+        }
+        .prose-medai pre {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 0.85rem 1rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            margin: 0.85rem 0;
+        }
+        .prose-medai pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        /* Ẩn thanh cuộn ngang nhưng vẫn cuộn được trên mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gemini-lightBg text-slate-800 dark:bg-gemini-darkBg dark:text-slate-100 antialiased selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300 overflow-hidden h-screen flex">
+
+    <!-- Overlay cho Mobile khi mở Sidebar -->
+    <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR TRÁI (Giống Google Gemini) -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-[280px] bg-gemini-lightSidebar dark:bg-gemini-darkSidebar flex flex-col justify-between transition-all duration-300 ease-in-out -translate-x-full md:translate-x-0 border-r border-slate-200/70 dark:border-slate-800/80 shrink-0">
+        
+        <!-- Phần trên Sidebar: Nút đóng/mở & Cuộc trò chuyện mới -->
+        <div class="p-3.5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <button onclick="toggleSidebar()" title="Đóng/mở thanh bên" class="p-2.5 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-600 dark:text-slate-300 transition-colors">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
+                    Y Tế Thông Minh
+                </span>
+            </div>
+
+            <!-- Nút Cuộc trò chuyện mới -->
+            <button onclick="createNewChat()" class="flex items-center gap-3 w-fit px-4 py-3 rounded-full bg-[#dde3ea] hover:bg-[#d2dae3] dark:bg-[#282a2c] dark:hover:bg-[#333538] text-slate-800 dark:text-slate-100 font-medium text-sm transition-all shadow-xs active:scale-[0.98]">
+                <i data-lucide="plus" class="w-4 h-4 text-blue-600 dark:text-teal-400"></i>
+                <span>Cuộc trò chuyện mới</span>
+            </button>
+        </div>
+
+        <!-- Phần giữa Sidebar: Chuyên mục y tế nhanh & Lịch sử trò chuyện -->
+        <div class="flex-1 overflow-y-auto px-3 space-y-5">
+            
+            <!-- Chuyên mục tra cứu nhanh -->
+            <div>
+                <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Chuyên mục y khoa
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="quickCategoryPrompt('Tôi muốn tra cứu triệu chứng bệnh lý hiện tại. Hãy hỏi tôi các câu hỏi sàng lọc cần thiết.')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                            <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Triệu chứng</span>
+                    </button>
+                    <button onclick="quickCategoryPrompt('Tôi có kết quả xét nghiệm máu / sinh hóa cần được giải thích chi tiết từng chỉ số.')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="p-1.5 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 shrink-0">
+                            <i data-lucide="test-tube-2" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Xét nghiệm</span>
+                    </button>
+                    <button onclick="quickCategoryPrompt('Tôi muốn tra cứu công dụng, liều dùng an toàn và tương tác của một loại thuốc.')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
+                            <i data-lucide="pill" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Thuốc & Liều</span>
+                    </button>
+                    <button onclick="quickCategoryPrompt('Hướng dẫn tôi các nguyên tắc sơ cứu y tế cơ bản và những tình huống cần gọi cấp cứu 115 ngay.')" class="flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
+                            <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Sơ cứu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách lịch sử trò chuyện -->
+            <div>
+                <div class="px-3 mb-1.5 flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gần đây</span>
+                    <button id="clearAllChatsBtn" onclick="confirmClearAllChats()" class="hidden text-[11px] text-slate-400 hover:text-rose-500 transition-colors">Xóa tất cả</button>
+                </div>
+                <div id="chatHistoryList" class="space-y-1">
+                    <!-- Render danh sách hội thoại bằng JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Phần dưới Sidebar: Trạng thái API Key, Cài đặt & Giao diện Sáng/Tối -->
+        <div class="p-3 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1.5">
+            <!-- Nút cấu hình API Key kèm trạng thái -->
+            <button onclick="openApiModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <i data-lucide="key-round" class="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0"></i>
+                    <div class="truncate">
+                        <div class="text-xs font-medium text-slate-700 dark:text-slate-200">Cấu hình API Key</div>
+                        <div id="sidebarApiStatus" class="text-[11px] text-amber-600 dark:text-amber-400 font-medium truncate">
+                            Chưa nhập API Key
+                        </div>
+                    </div>
+                </div>
+                <span id="sidebarApiDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            </button>
+
+            <!-- Nút đổi giao diện Sáng / Tối -->
+            <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-xs font-medium text-slate-700 dark:text-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <i id="themeIcon" data-lucide="moon" class="w-4 h-4 text-slate-600 dark:text-slate-300"></i>
+                    <span id="themeText">Chế độ tối</span>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Giao diện</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="flex-1 flex flex-col h-full min-w-0 relative">
+        
+        <!-- THANH HEADER TRÊN CÙNG -->
+        <header class="h-16 px-3 sm:px-5 flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <!-- Nút mở sidebar trên mobile hoặc khi sidebar thu gọn -->
+                <button id="mobileMenuBtn" onclick="toggleSidebar()" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-600 dark:text-slate-300 md:hidden">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Logo MedAI -->
+                <div onclick="createNewChat()" class="flex items-center gap-2 cursor-pointer select-none group">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1a73e8] to-[#00bfa5] flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-semibold text-xl tracking-tight text-slate-800 dark:text-slate-100">MedAI</span>
+                </div>
+
+                <!-- Bộ chọn Model (Groq & Gemini) -->
+                <div class="relative ml-1 sm:ml-2">
+                    <button id="modelDropdownBtn" onclick="toggleModelMenu(event)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gemini-lightSurface dark:bg-gemini-darkSurface hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors border border-transparent hover:border-slate-300/60 dark:hover:border-slate-700">
+                        <span id="currentModelLabel" class="truncate max-w-[140px] sm:max-w-[230px]">Llama 3.3 70B (Groq)</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                    </button>
+
+                    <!-- Menu thả xuống chọn Model -->
+                    <div id="modelDropdownMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#1e1f20] shadow-xl border border-slate-200/80 dark:border-slate-700/80 p-1.5 z-50">
+                        <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            Mô hình Groq (Miễn phí & Siêu tốc)
+                        </div>
+                        <button onclick="selectModel('groq', 'llama-3.3-70b-versatile', 'Llama 3.3 70B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="llama-3.3-70b-versatile">
+                            <div>
+                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                                    Llama 3.3 70B Versatile
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-teal-300 font-semibold">Khuyên dùng</span>
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tư vấn y khoa toàn diện, chính xác cao</div>
+                            </div>
+                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon"></i>
+                        </button>
+
+                        <button onclick="selectModel('groq', 'llama-3.1-8b-instant', 'Llama 3.1 8B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="llama-3.1-8b-instant">
+                            <div>
+                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">Llama 3.1 8B Instant</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Phản hồi tức thì, tra cứu nhanh</div>
+                            </div>
+                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
+                        </button>
+
+                        <button onclick="selectModel('groq', 'deepseek-r1-distill-llama-70b', 'DeepSeek R1 70B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="deepseek-r1-distill-llama-70b">
+                            <div>
+                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">DeepSeek R1 Distill 70B</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Suy luận lâm sàng sâu & phân tích xét nghiệm</div>
+                            </div>
+                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
+                        </button>
+
+                        <button onclick="selectModel('groq', 'gemma2-9b-it', 'Gemma 2 9B (Groq)')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="gemma2-9b-it">
+                            <div>
+                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">Gemma 2 9B IT</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Nhẹ nhàng, mượt mà trên Groq</div>
+                            </div>
+                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
+                        </button>
+
+                        <div class="my-1 border-t border-slate-200/70 dark:border-slate-700/70"></div>
+                        <div class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            Tùy chọn khác
+                        </div>
+                        <button onclick="selectModel('gemini', 'gemini-2.5-flash', 'Gemini 2.5 Flash')" class="model-option w-full flex items-start justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left transition-colors" data-model="gemini-2.5-flash">
+                            <div>
+                                <div class="text-sm font-medium text-slate-800 dark:text-slate-100">Google Gemini 2.5 Flash</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cần API Key riêng từ Google AI Studio</div>
+                            </div>
+                            <i data-lucide="check" class="w-4 h-4 text-blue-600 dark:text-teal-400 mt-1 check-icon hidden"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Góc phải Header: Nút Nhập API Key nổi bật & Vai trò chuyên khoa -->
+            <div class="flex items-center gap-2">
+                <span id="headerPersonaBadge" onclick="openApiModal()" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400"></i>
+                    <span id="headerPersonaText">Bác sĩ đa khoa</span>
+                </span>
+
+                <button id="headerApiBtn" onclick="openApiModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 dark:text-blue-300 border border-blue-200/80 dark:border-blue-500/30 transition-all shadow-2xs">
+                    <i data-lucide="key" class="w-4 h-4"></i>
+                    <span id="headerApiBtnText">Nhập API Key</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VÙNG HIỂN THỊ HỘI THOẠI / MÀN HÌNH CHÀO MỪNG -->
+        <div id="chatScrollContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-6 scroll-smooth">
+            <div class="max-w-3xl mx-auto w-full h-full flex flex-col">
+                
+                <!-- MÀN HÌNH CHÀO MỪNG (Hiển thị khi chưa có tin nhắn) -->
+                <div id="welcomeScreen" class="my-auto py-8 sm:py-12 space-y-8">
+                    <div class="space-y-2.5">
+                        <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight medai-gradient-text leading-tight">
+                            Xin chào, tôi là MedAI
+                        </h1>
+                        <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 font-normal">
+                            Trợ lý AI y tế thông minh hỗ trợ tra cứu triệu chứng, thuốc và chỉ số xét nghiệm.
+                        </p>
+                    </div>
+
+                    <!-- Banner nhắc nhập API Key Groq miễn phí nếu chưa có key -->
+                    <div id="welcomeApiNotice" class="p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 to-teal-50/90 dark:from-blue-950/40 dark:to-teal-950/40 border border-blue-200/70 dark:border-teal-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 rounded-xl bg-white dark:bg-slate-800 text-blue-600 dark:text-teal-400 shadow-2xs shrink-0 mt-0.5">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                    Dùng miễn phí siêu nhanh với Groq API Key!
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                                    Chưa có key Gemini trả phí? Bạn có thể dán API Key miễn phí từ <strong>console.groq.com</strong> hoặc bật chế độ Demo ngay.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="openApiModal()" class="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shrink-0 transition-colors shadow-xs">
+                            Cài đặt Key ngay
+                        </button>
+                    </div>
+
+                    <!-- 4 Thẻ Gợi Ý Y Khoa (Giống thẻ gợi ý của Gemini) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <button onclick="sendSuggestedPrompt('Tôi bị đau đầu âm ỉ kèm mỏi cổ vai gáy 2 ngày nay, có thể là dấu hiệu gì?')" class="group p-4 rounded-2xl bg-gemini-lightSurface hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover text-left flex flex-col justify-between min-h-[145px] transition-all border border-transparent hover:border-slate-300/60 dark:hover:border-slate-700">
+                            <p class="text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
+                                Tôi bị đau đầu âm ỉ kèm mỏi cổ vai gáy 2 ngày nay, có thể là dấu hiệu gì?
+                            </p>
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-blue-600 dark:group-hover:text-teal-400 transition-colors">Tra cứu triệu chứng</span>
+                                <div class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-2xs">
+                                    <i data-lucide="activity" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendSuggestedPrompt('Giải thích giúp tôi ý nghĩa các chỉ số xét nghiệm máu cơ bản (WBC, RBC, HGB, PLT).')" class="group p-4 rounded-2xl bg-gemini-lightSurface hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover text-left flex flex-col justify-between min-h-[145px] transition-all border border-transparent hover:border-slate-300/60 dark:hover:border-slate-700">
+                            <p class="text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
+                                Giải thích giúp tôi ý nghĩa các chỉ số xét nghiệm máu cơ bản (WBC, RBC, HGB, PLT).
+                            </p>
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">Giải thích xét nghiệm</span>
+                                <div class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-2xs">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendSuggestedPrompt('Paracetamol và Ibuprofen khác nhau thế nào? Khi nào nên dùng loại nào?')" class="group p-4 rounded-2xl bg-gemini-lightSurface hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover text-left flex flex-col justify-between min-h-[145px] transition-all border border-transparent hover:border-slate-300/60 dark:hover:border-slate-700">
+                            <p class="text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
+                                Paracetamol và Ibuprofen khác nhau thế nào? Khi nào nên dùng loại nào?
+                            </p>
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">Thông tin thuốc</span>
+                                <div class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-2xs">
+                                    <i data-lucide="pill" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendSuggestedPrompt('Các bước sơ cứu đúng cách tại nhà khi bị bỏng nhiệt nhẹ.')" class="group p-4 rounded-2xl bg-gemini-lightSurface hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover text-left flex flex-col justify-between min-h-[145px] transition-all border border-transparent hover:border-slate-300/60 dark:hover:border-slate-700">
+                            <p class="text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
+                                Các bước sơ cứu đúng cách tại nhà khi bị bỏng nhiệt nhẹ.
+                            </p>
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Hướng dẫn sơ cứu</span>
+                                <div class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-2xs">
+                                    <i data-lucide="cross" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DANH SÁCH TIN NHẮN HỘI THOẠI -->
+                <div id="messagesContainer" class="hidden py-4 space-y-6">
+                    <!-- Tin nhắn sẽ được render động tại đây -->
+                </div>
+            </div>
+        </div>
+
+        <!-- KHUNG NHẬP LIỆU NỔI DƯỚI ĐÁY (Giống thanh Prompt của Gemini) -->
+        <div class="px-4 sm:px-6 pt-2 pb-3 bg-gradient-to-t from-gemini-lightBg via-gemini-lightBg to-transparent dark:from-gemini-darkBg dark:via-gemini-darkBg shrink-0">
+            <div class="max-w-3xl mx-auto">
+                <div class="relative flex items-end gap-2 bg-gemini-lightSurface dark:bg-gemini-darkSurface rounded-[28px] px-4 py-2.5 border border-slate-200/70 dark:border-slate-700/70 focus-within:border-blue-500/50 dark:focus-within:border-teal-500/50 focus-within:bg-white dark:focus-within:bg-[#232426] focus-within:shadow-md transition-all">
+                    
+                    <!-- Nút đính kèm mẫu câu hỏi nhanh -->
+                    <button onclick="insertTemplatePrompt()" title="Chèn mẫu mô tả triệu chứng" class="p-2 rounded-full text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors shrink-0 mb-0.5">
+                        <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Ô nhập văn bản tự động giãn dòng -->
+                    <textarea id="chatInput" rows="1" placeholder="Hỏi MedAI về triệu chứng, thuốc, xét nghiệm..." class="w-full bg-transparent border-0 focus:ring-0 focus:outline-none resize-none text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 py-2 max-h-40 leading-relaxed" oninput="autoResizeTextarea(this)" onkeydown="handleInputKeydown(event)"></textarea>
+
+                    <!-- Nút nhập bằng giọng nói (Tiếng Việt) -->
+                    <button id="micBtn" onclick="toggleVoiceInput()" title="Nhập bằng giọng nói (Tiếng Việt)" class="p-2 rounded-full text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors shrink-0 mb-0.5">
+                        <i data-lucide="mic" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Nút Gửi / Dừng sinh câu trả lời -->
+                    <button id="sendBtn" onclick="handleSendOrStop()" title="Gửi câu hỏi" class="p-2.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white transition-all shrink-0 mb-0.5 shadow-xs">
+                        <i id="sendBtnIcon" data-lucide="send-horizontal" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Khuyến cáo y tế dưới thanh nhập -->
+                <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2 px-2">
+                    MedAI chỉ cung cấp thông tin y khoa tham khảo, không thay thế chẩn đoán của bác sĩ. Trường hợp khẩn cấp hãy gọi <strong class="text-rose-500 font-semibold">115</strong>.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL CẤU HÌNH API KEY & CHUYÊN KHOA -->
+    <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-[#1e1f20] w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-semibold text-base text-slate-800 dark:text-slate-100">Cài đặt API Key & Trợ lý</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Hỗ trợ Groq API miễn phí tốc độ cao</p>
+                    </div>
+                </div>
+                <button onclick="closeApiModal()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                
+                <!-- Chọn nhà cung cấp API -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        1. Chọn nhà cung cấp AI
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="providerGroqBtn" onclick="switchModalProvider('groq')" class="p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/60 dark:bg-blue-500/10 text-left transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-sm text-slate-800 dark:text-slate-100">Groq Cloud</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-semibold">Miễn phí</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Llama 3.3 70B, DeepSeek R1 siêu nhanh</p>
+                        </button>
+
+                        <button type="button" id="providerGeminiBtn" onclick="switchModalProvider('gemini')" class="p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 text-left transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-sm text-slate-800 dark:text-slate-100">Google Gemini</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium">Tùy chọn</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gemini 2.5 Flash (AI Studio)</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ô nhập Groq API Key -->
+                <div id="groqKeySection" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="groqApiKeyInput" class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Groq API Key (bắt đầu bằng <code class="text-blue-600 dark:text-teal-400">gsk_...</code>)
+                        </label>
+                        <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-blue-600 dark:text-teal-400 hover:underline inline-flex items-center gap-1">
+                            <span>Tạo Groq Key miễn phí</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input id="groqApiKeyInput" type="password" placeholder="Dán mã gsk_xxxxxxxxxxxxxxxxxxxxxxxx vào đây..." class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-[#131314] border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+                        <button type="button" onclick="togglePasswordVisibility('groqApiKeyInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        Key được lưu cục bộ trên trình duyệt (localStorage) của bạn, không gửi đi bất kỳ máy chủ trung gian nào.
+                    </p>
+                </div>
+
+                <!-- Ô nhập Gemini API Key (Ẩn mặc định, hiện khi chọn Gemini) -->
+                <div id="geminiKeySection" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="geminiApiKeyInput" class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            Google Gemini API Key (bắt đầu bằng <code class="text-blue-600 dark:text-teal-400">AIza...</code>)
+                        </label>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-blue-600 dark:text-teal-400 hover:underline inline-flex items-center gap-1">
+                            <span>Lấy Gemini Key</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input id="geminiApiKeyInput" type="password" placeholder="Dán mã AIzaSyxxxxxxxxxxxxxxxxxxxxxxx vào đây..." class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-[#131314] border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+                        <button type="button" onclick="togglePasswordVisibility('geminiApiKeyInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kết quả kiểm tra kết nối -->
+                <div id="testConnectionResult" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+                <!-- Chọn vai trò chuyên khoa y tế -->
+                <div>
+                    <label for="personaSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        2. Vai trò tư vấn y khoa
+                    </label>
+                    <select id="personaSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#131314] border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500">
+                        <option value="general">Bác sĩ đa khoa tư vấn (Sàng lọc triệu chứng & định hướng khám)</option>
+                        <option value="pharmacist">Dược sĩ lâm sàng (Giải thích thuốc, liều dùng & tương tác)</option>
+                        <option value="nutrition">Chuyên gia dinh dưỡng & lối sống (Chế độ ăn bệnh lý & phòng ngừa)</option>
+                    </select>
+                </div>
+
+                <!-- Nút dùng thử Demo không cần Key -->
+                <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-[#131314] border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">Chưa có API Key ngay lúc này?</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Trải nghiệm giao diện với câu trả lời y khoa mẫu.</div>
+                    </div>
+                    <button type="button" onclick="enableDemoMode()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium text-teal-600 dark:text-teal-400 border border-slate-200 dark:border-slate-700 shrink-0 transition-colors">
+                        Dùng thử Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 bg-slate-50/80 dark:bg-[#18191a] border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="testConnBtn" onclick="testApiConnection()" class="px-4 py-2 rounded-full text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                    <span>Kiểm tra kết nối</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors">
+                        Hủy
+                    </button>
+                    <button type="button" onclick="saveApiSettings()" class="px-5 py-2 rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors">
+                        Lưu cài đặt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST THÔNG BÁO NHẸ -->
+    <div id="toastNotification" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-teal-400 dark:text-teal-600"></i>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE)
+        // ==========================================
+        const STORAGE_KEYS = {
+            GROQ_KEY: 'medai_groq_api_key',
+            GEMINI_KEY: 'medai_gemini_api_key',
+            PROVIDER: 'medai_provider',
+            MODEL: 'medai_model',
+            MODEL_LABEL: 'medai_model_label',
+            PERSONA: 'medai_persona',
+            DEMO_MODE: 'medai_demo_mode',
+            CHATS: 'medai_chats_v1',
+            THEME: 'medai_theme'
+        };
+
+        let state = {
+            provider: localStorage.getItem(STORAGE_KEYS.PROVIDER) || 'groq',
+            model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'llama-3.3-70b-versatile',
+            modelLabel: localStorage.getItem(STORAGE_KEYS.MODEL_LABEL) || 'Llama 3.3 70B (Groq)',
+            groqKey: localStorage.getItem(STORAGE_KEYS.GROQ_KEY) || '',
+            geminiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '',
+            persona: localStorage.getItem(STORAGE_KEYS.PERSONA) || 'general',
+            demoMode: localStorage.getItem(STORAGE_KEYS.DEMO_MODE) === 'true',
+            chats: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS) || '[]'),
+            currentChatId: null,
+            isGenerating: false,
+            abortController: null,
+            pendingPromptAfterKey: null
+        };
+
+        // Cấu hình Markdown an toàn & đẹp mắt
+        marked.setOptions({
+            breaks: true,
+            gfm: true
+        });
+
+        // ==========================================
+        // 2. KHỞI TẠO GIAO DIỆN KHI TẢI TRANG
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateApiStatusUI();
+            updateModelUI();
+            updatePersonaUI();
+            renderChatHistory();
+            lucide.createIcons();
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+            
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeButtonUI(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            updateThemeButtonUI(isDark);
+        }
+
+        function updateThemeButtonUI(isDark) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (isDark) {
+                icon.setAttribute('data-lucide', 'sun');
+                text.textContent = 'Chế độ sáng';
+            } else {
+                icon.setAttribute('data-lucide', 'moon');
+                text.textContent = 'Chế độ tối';
+            }
+            lucide.createIcons();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. QUẢN LÝ SIDEBAR & DROPDOWN MODEL
+        // ==========================================
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const isMobile = window.innerWidth < 768;
+
+            if (isMobile) {
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+                if (shouldOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                }
+            } else {
+                sidebar.classList.toggle('md:hidden');
+            }
+        }
+
+        function toggleModelMenu(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('modelDropdownMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('modelDropdownMenu');
+            const btn = document.getElementById('modelDropdownBtn');
+            if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function selectModel(provider, model, label) {
+            state.provider = provider;
+            state.model = model;
+            state.modelLabel = label;
+
+            localStorage.setItem(STORAGE_KEYS.PROVIDER, provider);
+            localStorage.setItem(STORAGE_KEYS.MODEL, model);
+            localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, label);
+
+            updateModelUI();
+            updateApiStatusUI();
+            document.getElementById('modelDropdownMenu').classList.add('hidden');
+            showToast(`Đã chuyển sang ${label}`);
+        }
+
+        function updateModelUI() {
+            document.getElementById('currentModelLabel').textContent = state.modelLabel;
+            document.querySelectorAll('.model-option').forEach(btn => {
+                const isSelected = btn.getAttribute('data-model') === state.model;
+                const check = btn.querySelector('.check-icon');
+                if (isSelected) {
+                    btn.classList.add('bg-blue-50/70', 'dark:bg-slate-800/70');
+                    check.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('bg-blue-50/70', 'dark:bg-slate-800/70');
+                    check.classList.add('hidden');
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. QUẢN LÝ API KEY & MODAL CẤU HÌNH
+        // ==========================================
+        function openApiModal(pendingPrompt = null) {
+            state.pendingPromptAfterKey = pendingPrompt;
+            const modal = document.getElementById('apiModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('groqApiKeyInput').value = state.groqKey;
+            document.getElementById('geminiApiKeyInput').value = state.geminiKey;
+            document.getElementById('personaSelect').value = state.persona;
+            document.getElementById('testConnectionResult').classList.add('hidden');
+
+            switchModalProvider(state.provider);
+            lucide.createIcons();
+        }
+
+        function closeApiModal() {
+            const modal = document.getElementById('apiModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchModalProvider(provider) {
+            const groqBtn = document.getElementById('providerGroqBtn');
+            const geminiBtn = document.getElementById('providerGeminiBtn');
+            const groqSec = document.getElementById('groqKeySection');
+            const geminiSec = document.getElementById('geminiKeySection');
+
+            if (provider === 'groq') {
+                groqBtn.className = 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/60 dark:bg-blue-500/10 text-left transition-all';
+                geminiBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 text-left transition-all';
+                groqSec.classList.remove('hidden');
+                geminiSec.classList.add('hidden');
+            } else {
+                geminiBtn.className = 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/60 dark:bg-blue-500/10 text-left transition-all';
+                groqBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 text-left transition-all';
+                geminiSec.classList.remove('hidden');
+                groqSec.classList.add('hidden');
+            }
+            modalSelectedProvider = provider;
+        }
+        let modalSelectedProvider = state.provider;
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            btn.innerHTML = isPassword ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+            lucide.createIcons();
+        }
+
+        function saveApiSettings() {
+            const groqVal = document.getElementById('groqApiKeyInput').value.trim();
+            const geminiVal = document.getElementById('geminiApiKeyInput').value.trim();
+            const personaVal = document.getElementById('personaSelect').value;
+
+            state.groqKey = groqVal;
+            state.geminiKey = geminiVal;
+            state.persona = personaVal;
+            state.provider = modalSelectedProvider;
+
+            // Tự động khớp model với provider nếu cần
+            if (state.provider === 'groq' && state.model.startsWith('gemini')) {
+                state.model = 'llama-3.3-70b-versatile';
+                state.modelLabel = 'Llama 3.3 70B (Groq)';
+            } else if (state.provider === 'gemini' && !state.model.startsWith('gemini')) {
+                state.model = 'gemini-2.5-flash';
+                state.modelLabel = 'Gemini 2.5 Flash';
+            }
+
+            if ((state.provider === 'groq' && state.groqKey) || (state.provider === 'gemini' && state.geminiKey)) {
+                state.demoMode = false;
+                localStorage.setItem(STORAGE_KEYS.DEMO_MODE, 'false');
+            }
+
+            localStorage.setItem(STORAGE_KEYS.GROQ_KEY, state.groqKey);
+            localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, state.geminiKey);
+            localStorage.setItem(STORAGE_KEYS.PERSONA, state.persona);
+            localStorage.setItem(STORAGE_KEYS.PROVIDER, state.provider);
+            localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+            localStorage.setItem(STORAGE_KEYS.MODEL_LABEL, state.modelLabel);
+
+            updateApiStatusUI();
+            updateModelUI();
+            updatePersonaUI();
+            closeApiModal();
+            showToast('Đã lưu cài đặt API & Trợ lý y tế!');
+
+            if (state.pendingPromptAfterKey) {
+                const promptToSend = state.pendingPromptAfterKey;
+                state.pendingPromptAfterKey = null;
+                sendMessage(promptToSend);
+            }
+        }
+
+        function enableDemoMode() {
+            state.demoMode = true;
+            localStorage.setItem(STORAGE_KEYS.DEMO_MODE, 'true');
+            updateApiStatusUI();
+            closeApiModal();
+            showToast('Đã bật chế độ Demo mô phỏng y khoa');
+
+            if (state.pendingPromptAfterKey) {
+                const promptToSend = state.pendingPromptAfterKey;
+                state.pendingPromptAfterKey = null;
+                sendMessage(promptToSend);
+            }
+        }
+
+        async function testApiConnection() {
+            const resultBox = document.getElementById('testConnectionResult');
+            const btn = document.getElementById('testConnBtn');
+            const groqVal = document.getElementById('groqApiKeyInput').value.trim();
+            const geminiVal = document.getElementById('geminiApiKeyInput').value.trim();
+
+            resultBox.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-600', 'bg-rose-500/10', 'text-rose-600');
+            resultBox.classList.add('bg-blue-500/10', 'text-blue-600', 'dark:text-blue-300');
+            resultBox.textContent = 'Đang kiểm tra kết nối tới máy chủ AI...';
+            btn.disabled = true;
+
+            try {
+                if (modalSelectedProvider === 'groq') {
+                    if (!groqVal) throw new Error('Vui lòng nhập Groq API Key (gsk_...) trước khi kiểm tra.');
+                    const res = await fetch('https://api.groq.com/openai/v1/models', {
+                        headers: { 'Authorization': `Bearer ${groqVal}` }
+                    });
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `Mã lỗi HTTP ${res.status}: API Key không hợp lệ.`);
+                    }
+                    resultBox.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+                    resultBox.textContent = 'Kết nối Groq API thành công! Bạn có thể nhấn "Lưu cài đặt" để bắt đầu.';
+                } else {
+                    if (!geminiVal) throw new Error('Vui lòng nhập Google Gemini API Key trước khi kiểm tra.');
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiVal)}`);
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `Mã lỗi HTTP ${res.status}: Gemini Key không hợp lệ.`);
+                    }
+                    resultBox.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+                    resultBox.textContent = 'Kết nối Google Gemini API thành công!';
+                }
+            } catch (err) {
+                resultBox.className = 'p-3 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300';
+                resultBox.textContent = `Lỗi kết nối: ${err.message}`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function updateApiStatusUI() {
+            const sidebarStatus = document.getElementById('sidebarApiStatus');
+            const sidebarDot = document.getElementById('sidebarApiDot');
+            const headerBtn = document.getElementById('headerApiBtn');
+            const headerBtnText = document.getElementById('headerApiBtnText');
+            const welcomeNotice = document.getElementById('welcomeApiNotice');
+
+            const hasActiveKey = (state.provider === 'groq' && state.groqKey) || (state.provider === 'gemini' && state.geminiKey);
+
+            if (hasActiveKey) {
+                const providerName = state.provider === 'groq' ? 'Groq API' : 'Gemini API';
+                sidebarStatus.textContent = `${providerName}: Đã kết nối`;
+                sidebarStatus.className = 'text-[11px] text-emerald-600 dark:text-emerald-400 font-medium truncate';
+                sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+
+                headerBtn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 transition-all';
+                headerBtnText.textContent = `${providerName} ✓`;
+                if (welcomeNotice) welcomeNotice.classList.add('hidden');
+            } else if (state.demoMode) {
+                sidebarStatus.textContent = 'Chế độ Demo mô phỏng';
+                sidebarStatus.className = 'text-[11px] text-teal-600 dark:text-teal-400 font-medium truncate';
+                sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0';
+
+                headerBtnText.textContent = 'Demo Mode • Nhập Key';
+                if (welcomeNotice) welcomeNotice.classList.add('hidden');
+            } else {
+                sidebarStatus.textContent = 'Chưa nhập API Key';
+                sidebarStatus.className = 'text-[11px] text-amber-600 dark:text-amber-400 font-medium truncate';
+                sidebarDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+
+                headerBtn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 dark:text-blue-300 border border-blue-200/80 dark:border-blue-500/30 transition-all shadow-2xs';
+                headerBtnText.textContent = 'Nhập API Key';
+                if (welcomeNotice) welcomeNotice.classList.remove('hidden');
+            }
+        }
+
+        function updatePersonaUI() {
+            const labels = {
+                general: 'Bác sĩ đa khoa',
+                pharmacist: 'Dược sĩ lâm sàng',
+                nutrition: 'Chuyên gia dinh dưỡng'
+            };
+            document.getElementById('headerPersonaText').textContent = labels[state.persona] || 'Bác sĩ đa khoa';
+        }
+
+        // ==========================================
+        // 5. QUẢN LÝ LỊCH SỬ TRÒ CHUYỆN (LOCALSTORAGE)
+        // ==========================================
+        function saveChatsToStorage() {
+            localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(state.chats));
+            renderChatHistory();
+        }
+
+        function createNewChat() {
+            if (state.isGenerating) stopGeneration();
+            state.currentChatId = null;
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('messagesContainer').classList.add('hidden');
+            document.getElementById('messagesContainer').innerHTML = '';
+            renderChatHistory();
+            if (window.innerWidth < 768) toggleSidebar(false);
+            document.getElementById('chatInput').focus();
+        }
+
+        function loadChat(chatId) {
+            if (state.isGenerating) stopGeneration();
+            const chat = state.chats.find(c => c.id === chatId);
+            if (!chat) return;
+
+            state.currentChatId = chatId;
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            const container = document.getElementById('messagesContainer');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+
+            chat.messages.forEach((msg, idx) => {
+                appendMessageDOM(msg.role, msg.content, idx);
+            });
+
+            renderChatHistory();
+            scrollToBottom();
+            if (window.innerWidth < 768) toggleSidebar(false);
+        }
+
+        function deleteChat(e, chatId) {
+            e.stopPropagation();
+            state.chats = state.chats.filter(c => c.id !== chatId);
+            saveChatsToStorage();
+            if (state.currentChatId === chatId) {
+                createNewChat();
+            }
+            showToast('Đã xóa cuộc trò chuyện');
+        }
+
+        function confirmClearAllChats() {
+            state.chats = [];
+            saveChatsToStorage();
+            createNewChat();
+            showToast('Đã xóa toàn bộ lịch sử trò chuyện');
+        }
+
+        function renderChatHistory() {
+            const listEl = document.getElementById('chatHistoryList');
+            const clearBtn = document.getElementById('clearAllChatsBtn');
+
+            if (state.chats.length === 0) {
+                clearBtn.classList.add('hidden');
+                listEl.innerHTML = `
+                    <div class="px-3 py-4 text-xs text-slate-400 dark:text-slate-500 text-center">
+                        Chưa có cuộc trò chuyện nào được lưu.
+                    </div>
+                `;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            listEl.innerHTML = state.chats.map(chat => {
+                const isActive = chat.id === state.currentChatId;
+                return `
+                    <div onclick="loadChat('${chat.id}')" class="group flex items-center justify-between gap-2 px-3 py-2 rounded-full cursor-pointer text-xs transition-colors ${isActive ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-medium' : 'text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 opacity-75"></i>
+                            <span class="truncate">${escapeHtml(chat.title)}</span>
+                        </div>
+                        <button onclick="deleteChat(event, '${chat.id}')" title="Xóa" class="opacity-0 group-hover:opacity-100 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-opacity shrink-0">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. XỬ LÝ NHẬP LIỆU, GIỌNG NÓI & PROMPT Y KHOA
+        // ==========================================
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+        }
+
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!state.isGenerating) {
+                    sendMessage();
+                }
+            }
+        }
+
+        function handleSendOrStop() {
+            if (state.isGenerating) {
+                stopGeneration();
+            } else {
+                sendMessage();
+            }
+        }
+
+        function sendSuggestedPrompt(text) {
+            const input = document.getElementById('chatInput');
+            input.value = text;
+            autoResizeTextarea(input);
+            sendMessage(text);
+        }
+
+        function quickCategoryPrompt(text) {
+            if (window.innerWidth < 768) toggleSidebar(false);
+            const input = document.getElementById('chatInput');
+            input.value = text;
+            autoResizeTextarea(input);
+            input.focus();
+        }
+
+        function insertTemplatePrompt() {
+            const input = document.getElementById('chatInput');
+            const template = "Tuổi & Giới tính: \nTriệu chứng chính: \nThời gian khởi phát: \nThuốc đang dùng / Tiền sử bệnh: ";
+            input.value = template;
+            autoResizeTextarea(input);
+            input.focus();
+            showToast('Đã chèn mẫu khai báo triệu chứng');
+        }
+
+        // Nhập giọng nói bằng Web Speech API (Tiếng Việt)
+        let recognition = null;
+        let isRecording = false;
+        function toggleVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói.');
+                return;
+            }
+
+            const micBtn = document.getElementById('micBtn');
+            if (isRecording && recognition) {
+                recognition.stop();
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micBtn.classList.add('bg-rose-500/15', 'text-rose-600', 'animate-pulse');
+                showToast('Đang nghe... Hãy nói triệu chứng hoặc câu hỏi của bạn');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const input = document.getElementById('chatInput');
+                input.value = (input.value ? input.value + ' ' : '') + transcript;
+                autoResizeTextarea(input);
+            };
+
+            recognition.onerror = () => {
+                showToast('Không thể nhận diện giọng nói. Vui lòng thử lại.');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                micBtn.classList.remove('bg-rose-500/15', 'text-rose-600', 'animate-pulse');
+            };
+
+            recognition.start();
+        }
+
+        // ==========================================
+        // 7. SYSTEM PROMPT Y KHOA & GỌI API GROQ / GEMINI
+        // ==========================================
+        function getMedicalSystemPrompt() {
+            const personaPrompts = {
+                general: "Bạn là MedAI, một trợ lý AI y tế thông minh, tận tâm và chuẩn mực đóng vai trò Bác sĩ đa khoa tư vấn ban đầu.",
+                pharmacist: "Bạn là MedAI, đóng vai trò Dược sĩ lâm sàng giàu kinh nghiệm, chuyên giải thích cơ chế tác dụng, liều dùng an toàn, tác dụng phụ và tương tác thuốc.",
+                nutrition: "Bạn là MedAI, đóng vai trò Chuyên gia dinh dưỡng lâm sàng & Y học lối sống, chuyên tư vấn chế độ ăn uống khoa học phù hợp từng tình trạng sức khỏe."
+            };
+
+            return `${personaPrompts[state.persona] || personaPrompts.general}
+
+NGUYÊN TẮC TƯ VẤN Y KHOA BẮT BUỘC:
+1. Ngôn ngữ: Trả lời hoàn toàn bằng tiếng Việt tự nhiên, rõ ràng, đồng cảm và dễ hiểu với người bệnh.
+2. Cấu trúc trình bày khoa học bằng Markdown:
+   - **Phân tích & Nguyên nhân có thể**: Giải thích ngắn gọn, dễ hiểu các khả năng liên quan.
+   - **Hướng dẫn chăm sóc / Theo dõi tại nhà**: Các bước an toàn, thực tế có thể áp dụng.
+   - **⚠️ Dấu hiệu cảnh báo cần đi khám ngay**: Liệt kê rõ các triệu chứng "cờ đỏ" cần tới cơ sở y tế hoặc gọi cấp cứu 115.
+3. Không bao giờ tự ý kê đơn thuốc kháng sinh hoặc thuốc kê đơn đặc trị với liều lượng khẳng định thay bác sĩ.
+4. Luôn kết thúc bằng một lưu ý ngắn gọn nhắc người dùng thông tin chỉ mang tính chất tham khảo y khoa, nên thăm khám trực tiếp bác sĩ để có chẩn đoán chính xác.`;
+        }
+
+        async function sendMessage(overrideText = null) {
+            const input = document.getElementById('chatInput');
+            const text = (overrideText !== null ? overrideText : input.value).trim();
+            if (!text || state.isGenerating) return;
+
+            // Kiểm tra xem đã có API Key hoặc bật Demo Mode chưa
+            const hasActiveKey = (state.provider === 'groq' && state.groqKey) || (state.provider === 'gemini' && state.geminiKey);
+            if (!hasActiveKey && !state.demoMode) {
+                openApiModal(text);
+                return;
+            }
+
+            // Tạo cuộc trò chuyện mới nếu chưa có
+            if (!state.currentChatId) {
+                const newChat = {
+                    id: 'chat_' + Date.now(),
+                    title: text.length > 42 ? text.substring(0, 42) + '...' : text,
+                    messages: [],
+                    updatedAt: Date.now()
+                };
+                state.chats.unshift(newChat);
+                state.currentChatId = newChat.id;
+            }
+
+            const currentChat = state.chats.find(c => c.id === state.currentChatId);
+            currentChat.messages.push({ role: 'user', content: text });
+            currentChat.updatedAt = Date.now();
+            saveChatsToStorage();
+
+            // Chuyển sang màn hình hội thoại
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            const container = document.getElementById('messagesContainer');
+            container.classList.remove('hidden');
+
+            // Reset ô nhập
+            if (overrideText === null) {
+                input.value = '';
+                input.style.height = 'auto';
+            }
+
+            // Hiển thị tin nhắn người dùng
+            appendMessageDOM('user', text, currentChat.messages.length - 1);
+            scrollToBottom();
+
+            // Tạo khung phản hồi của AI
+            setGeneratingState(true);
+            const aiMsgIndex = currentChat.messages.length;
+            const aiBubbleElements = appendMessageDOM('assistant', '', aiMsgIndex, true);
+
+            try {
+                let fullResponse = '';
+                if (state.demoMode && !hasActiveKey) {
+                    fullResponse = await streamDemoResponse(text, aiBubbleElements.contentEl);
+                } else if (state.provider === 'groq') {
+                    fullResponse = await streamGroqChat(currentChat.messages, aiBubbleElements.contentEl);
+                } else {
+                    fullResponse = await callGeminiChat(currentChat.messages, aiBubbleElements.contentEl);
+                }
+
+                currentChat.messages.push({ role: 'assistant', content: fullResponse });
+                saveChatsToStorage();
+                finalizeAiMessageDOM(aiBubbleElements, fullResponse, aiMsgIndex);
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    const partialText = aiBubbleElements.rawText || '*Đã dừng tạo câu trả lời.*';
+                    currentChat.messages.push({ role: 'assistant', content: partialText });
+                    saveChatsToStorage();
+                    finalizeAiMessageDOM(aiBubbleElements, partialText, aiMsgIndex);
+                } else {
+                    const errorHtml = `
+                        <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm space-y-2">
+                            <div class="font-semibold flex items-center gap-1.5">
+                                <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                                <span>Không thể kết nối tới AI</span>
+                            </div>
+                            <p class="text-xs">${escapeHtml(error.message)}</p>
+                            <button onclick="openApiModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition-colors">
+                                Kiểm tra lại API Key
+                            </button>
+                        </div>
+                    `;
+                    aiBubbleElements.contentEl.innerHTML = errorHtml;
+                    aiBubbleElements.iconEl.classList.remove('ai-thinking-icon');
+                    lucide.createIcons();
+                }
+            } finally {
+                setGeneratingState(false);
+                scrollToBottom();
+            }
+        }
+
+        // Gọi API Groq với Streaming thời gian thực
+        async function streamGroqChat(messages, targetEl) {
+            state.abortController = new AbortController();
+            const apiMessages = [
+                { role: 'system', content: getMedicalSystemPrompt() },
+                ...messages.slice(-10).map(m => ({ role: m.role, content: m.content }))
+            ];
+
+            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${state.groqKey}`
+                },
+                body: JSON.stringify({
+                    model: state.model,
+                    messages: apiMessages,
+                    temperature: 0.4,
+                    max_tokens: 2048,
+                    stream: true
+                }),
+                signal: state.abortController.signal
+            });
+
+            if (!response.ok) {
+                const errJson = await response.json().catch(() => ({}));
+                throw new Error(errJson?.error?.message || `Lỗi Groq API (${response.status}). Vui lòng kiểm tra lại API Key.`);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let accumulated = '';
+            let buffer = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
+
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed || !trimmed.startsWith('data: ')) continue;
+                    const dataStr = trimmed.slice(6);
+                    if (dataStr === '[DONE]') continue;
+
+                    try {
+                        const parsed = JSON.parse(dataStr);
+                        const delta = parsed.choices?.[0]?.delta?.content || '';
+                        if (delta) {
+                            accumulated += delta;
+                            // Ẩn thẻ <think> nếu dùng model DeepSeek R1 để giữ giao diện sạch đẹp
+                            const cleanDisplay = formatDeepSeekOutput(accumulated);
+                            targetEl.innerHTML = marked.parse(cleanDisplay);
+                            targetEl.parentElement._rawText = cleanDisplay;
+                            scrollToBottom();
+                        }
+                    } catch (e) {
+                        // Bỏ qua chunk JSON chưa hoàn chỉnh
+                    }
+                }
+            }
+
+            return formatDeepSeekOutput(accumulated);
+        }
+
+        // Xử lý khối suy luận <think> của DeepSeek R1 nếu có
+        function formatDeepSeekOutput(text) {
+            if (!text.includes('<think>')) return text;
+            if (text.includes('</think>')) {
+                return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+            }
+            return '*MedAI đang phân tích dữ liệu lâm sàng...*';
+        }
+
+        // Gọi Google Gemini API (Tùy chọn nếu người dùng nhập Gemini Key)
+        async function callGeminiChat(messages, targetEl) {
+            state.abortController = new AbortController();
+            const contents = messages.slice(-10).map(m => ({
+                role: m.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: m.content }]
+            }));
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: getMedicalSystemPrompt() }] },
+                    contents: contents,
+                    generationConfig: { temperature: 0.4, maxOutputTokens: 2048 }
+                }),
+                signal: state.abortController.signal
+            });
+
+            if (!response.ok) {
+                const errJson = await response.json().catch(() => ({}));
+                throw new Error(errJson?.error?.message || `Lỗi Gemini API (${response.status}).`);
+            }
+
+            const data = await response.json();
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Xin lỗi, tôi chưa thể tạo phản hồi lúc này.';
+            targetEl.innerHTML = marked.parse(reply);
+            return reply;
+        }
+
+        // Chế độ Demo mô phỏng khi người dùng chưa có Key
+        async function streamDemoResponse(userPrompt, targetEl) {
+            state.abortController = new AbortController();
+            const demoReply = `### Phân tích tham khảo từ MedAI (Chế độ Demo)
+
+Cảm ơn bạn đã đặt câu hỏi: *"${userPrompt}"*. Dưới đây là thông tin y khoa tổng quan để bạn tham khảo:
+
+* **Đánh giá ban đầu**: Các triệu chứng hoặc chỉ số bạn đề cập có thể liên quan đến tình trạng sinh lý thông thường, căng thẳng thể chất hoặc các rối loạn nhẹ thường gặp. Tuy nhiên, cần kết hợp thăm khám lâm sàng để xác định chính xác nguyên nhân.
+* **Chăm sóc & Theo dõi tại nhà**:
+  * Nghỉ ngơi hợp lý, uống đủ 1.5 – 2 lít nước mỗi ngày.
+  * Ghi chép lại thời điểm xuất hiện triệu chứng, mức độ đau/khó chịu và các thuốc đã sử dụng (nếu có).
+  * Tránh tự ý dùng thuốc kháng sinh hoặc lạm dụng thuốc giảm đau khi chưa có chỉ định.
+
+> **⚠️ Dấu hiệu cảnh báo cần đi khám ngay**: Sốt cao liên tục không hạ, đau dữ dội tăng dần, khó thở, chóng mặt ngất xỉu, hoặc triệu chứng kéo dài trên 3–5 ngày không cải thiện.
+
+---
+*💡 **Mẹo**: Bạn đang dùng **Chế độ Demo**. Để AI trả lời chi tiết theo đúng tình trạng cá nhân của bạn, hãy nhấn **Nhập API Key** ở góc trên và dán khóa miễn phí từ **console.groq.com**.*`;
+
+            const words = demoReply.split(' ');
+            let current = '';
+            for (let i = 0; i < words.length; i++) {
+                if (state.abortController.signal.aborted) {
+                    throw new DOMException('Aborted', 'AbortError');
+                }
+                current += (i === 0 ? '' : ' ') + words[i];
+                targetEl.innerHTML = marked.parse(current);
+                scrollToBottom();
+                await new Promise(r => setTimeout(r, 18));
+            }
+            return demoReply;
+        }
+
+        function stopGeneration() {
+            if (state.abortController) {
+                state.abortController.abort();
+            }
+            setGeneratingState(false);
+        }
+
+        function setGeneratingState(isGen) {
+            state.isGenerating = isGen;
+            const sendBtn = document.getElementById('sendBtn');
+            const icon = document.getElementById('sendBtnIcon');
+            if (isGen) {
+                sendBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                sendBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+                sendBtn.title = 'Dừng phản hồi';
+                icon.setAttribute('data-lucide', 'square');
+            } else {
+                sendBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                sendBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                sendBtn.title = 'Gửi câu hỏi';
+                icon.setAttribute('data-lucide', 'send-horizontal');
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 8. RENDER TIN NHẮN & THANH CÔNG CỤ PHẢN HỒI
+        // ==========================================
+        function appendMessageDOM(role, content, index, isStreaming = false) {
+            const container = document.getElementById('messagesContainer');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'w-full animate-in fade-in duration-200';
+
+            if (role === 'user') {
+                wrapper.innerHTML = `
+                    <div class="flex justify-end">
+                        <div class="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-3xl rounded-tr-md bg-gemini-lightSurface dark:bg-gemini-darkSurface text-slate-800 dark:text-slate-100 text-sm sm:text-[15px] leading-relaxed shadow-2xs whitespace-pre-wrap">${escapeHtml(content)}</div>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+                return null;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="flex items-start gap-3 sm:gap-4">
+                        <div class="ai-avatar w-8 h-8 rounded-full bg-gradient-to-br from-[#1a73e8] to-[#00bfa5] flex items-center justify-center text-white shrink-0 mt-0.5 shadow-xs ${isStreaming ? 'ai-thinking-icon' : ''}">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="ai-content prose-medai text-slate-800 dark:text-slate-100">
+                                ${isStreaming ? '<span class="text-slate-400 text-sm">MedAI đang tổng hợp thông tin y khoa...</span>' : marked.parse(content)}
+                            </div>
+                            <div class="ai-actions ${isStreaming ? 'hidden' : 'flex'} items-center gap-1 mt-2.5 text-slate-400">
+                                <button onclick="copyMessageText(${index})" title="Sao chép nội dung" class="p-1.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="speakMessageText(${index})" title="Đọc to (Tiếng Việt)" class="p-1.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="regenerateResponse(${index})" title="Tạo lại câu trả lời" class="p-1.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+                                    <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+                lucide.createIcons();
+                return {
+                    wrapper,
+                    iconEl: wrapper.querySelector('.ai-avatar'),
+                    contentEl: wrapper.querySelector('.ai-content'),
+                    actionsEl: wrapper.querySelector('.ai-actions'),
+                    get rawText() { return wrapper._rawText || ''; }
+                };
+            }
+        }
+
+        function finalizeAiMessageDOM(elements, fullText, index) {
+            elements.iconEl.classList.remove('ai-thinking-icon');
+            elements.contentEl.innerHTML = marked.parse(fullText);
+            elements.actionsEl.classList.remove('hidden');
+            elements.actionsEl.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function copyMessageText(index) {
+            const chat = state.chats.find(c => c.id === state.currentChatId);
+            if (!chat || !chat.messages[index]) return;
+            const text = chat.messages[index].content;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép câu trả lời vào bộ nhớ tạm');
+            } catch (e) {
+                showToast('Không thể sao chép tự động');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function speakMessageText(index) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt không hỗ trợ đọc văn bản.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const chat = state.chats.find(c => c.id === state.currentChatId);
+            if (!chat || !chat.messages[index]) return;
+
+            const plainText = chat.messages[index].content.replace(/[#*>`_-]/g, ' ');
+            const utterance = new SpeechSynthesisUtterance(plainText);
+            utterance.lang = 'vi-VN';
+            window.speechSynthesis.speak(utterance);
+            showToast('Đang đọc câu trả lời...');
+        }
+
+        function regenerateResponse(aiMsgIndex) {
+            if (state.isGenerating) return;
+            const chat = state.chats.find(c => c.id === state.currentChatId);
+            if (!chat || aiMsgIndex < 1) return;
+
+            const lastUserMsg = chat.messages[aiMsgIndex - 1];
+            if (!lastUserMsg || lastUserMsg.role !== 'user') return;
+
+            // Cắt bỏ tin nhắn AI cũ và gửi lại câu hỏi trước đó
+            chat.messages = chat.messages.slice(0, aiMsgIndex - 1);
+            saveChatsToStorage();
+            loadChat(chat.id);
+            sendMessage(lastUserMsg.content);
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chatScrollContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
